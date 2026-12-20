@@ -23,6 +23,7 @@ import { AuthCard } from "./auth-card";
 import { GENERIC_ERROR, RATE_LIMITED, readAuthError } from "./auth-errors";
 import { authHref } from "./auth-links";
 import { FormAlert } from "./form-alert";
+import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 export function ForgotPasswordForm() {
   const router = useRouter();
@@ -30,7 +31,7 @@ export function ForgotPasswordForm() {
     useSearchParams().get("email") ?? "",
   );
   const [formError, setFormError] = useState<string | null>(null);
-  const [navigating, setNavigating] = useState(false);
+  const [navigating, setNavigating] = useNavigationPending();
   const {
     register,
     handleSubmit,
@@ -71,7 +72,7 @@ export function ForgotPasswordForm() {
         <p>
           Remembered it?{" "}
           <Link
-            className="text-primary rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="text-primary focus-visible:ring-ring/50 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
             href="/auth/sign-in"
           >
             Sign in

@@ -38,5 +38,5 @@ export default function DashboardPage() {
         </Suspense>
       </div>
     </AppShell>
-  ); 
+  );
 }

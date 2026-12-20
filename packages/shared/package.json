@@ -4,8 +4,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./conversation": "./src/conversation.ts",
     "./auth": "./src/auth.ts",
     "./workspace": "./src/workspace.ts",
     "./contract": "./src/contract.ts"
@@ -16,7 +14,6 @@
   },
   "dependencies": {
     "@orpc/contract": "catalog:",
-    "@orpc/openapi": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -1,12 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: [
-    "@kivo/shared",
-    "@kivo/ai",
-    "@kivo/database",
-    "@kivo/realtime",
-  ],
+  transpilePackages: ["@kivo/shared", "@kivo/database"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

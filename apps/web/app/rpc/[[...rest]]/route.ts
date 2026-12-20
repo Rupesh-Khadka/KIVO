@@ -1,12 +1,17 @@
-import { onError } from "@orpc/server";
+import { COMMON_ERROR_STATUSES, onError, ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { errorStatuses } from "@/lib/orpc/error-statuses";
-import { logUnexpectedError } from "@/lib/orpc/log-error";
 import { router } from "@/lib/orpc/router";
 
 const handler = new RPCHandler(router, {
-  errorStatuses,
-  interceptors: [onError(logUnexpectedError("rpc"))],
+  // Contract error codes → HTTP statuses (UNAUTHORIZED is 401 by default).
+  errorStatuses: { ...COMMON_ERROR_STATUSES, NO_WORKSPACE: 403 },
+  interceptors: [
+    // Log only unexpected errors, not contract errors like UNAUTHORIZED.
+    onError((error) => {
+      if (error instanceof ORPCError && error.defined) return;
+      console.error("[rpc]", error);
+    }),
+  ],
 });
 
 async function handleRequest(request: Request) {
@@ -20,7 +25,3 @@ async function handleRequest(request: Request) {
 
 export const GET = handleRequest;
 export const POST = handleRequest;
-export const PUT = handleRequest;
-export const PATCH = handleRequest;
-export const DELETE = handleRequest;
-export const HEAD = handleRequest;

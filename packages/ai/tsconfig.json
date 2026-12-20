@@ -1,4 +1,0 @@
-{
-  "extends": "@kivo/config/tsconfig/node.json",
-  "include": ["src/**/*.ts"]
-}

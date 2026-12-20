@@ -35,6 +35,7 @@ import { GoogleButton, OrDivider } from "./google-button";
 import { OtpField } from "./otp-field";
 import { PASSWORDLESS_MODE } from "./passwordless-mode";
 import { useCooldown } from "./use-cooldown";
+import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 const NOTICES: Record<string, string> = {
   verified: "Email verified. Sign in to continue.",
@@ -131,7 +132,7 @@ function PasswordSignIn({
 }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(initialError);
-  const [navigating, setNavigating] = useState(false);
+  const [navigating, setNavigating] = useNavigationPending();
   const [sendingLink, setSendingLink] = useState(false);
   const {
     register,
@@ -172,8 +173,9 @@ function PasswordSignIn({
       return;
     }
     setNavigating(true);
+    // `replace` alone renders fresh (dynamic pages aren't client-cached); a
+    // `router.refresh()` here would render the route a second time.
     router.replace(safeReturnPath(redirectTo, "/dashboard"));
-    router.refresh();
   }
 
   async function onPasswordless() {
@@ -397,7 +399,7 @@ function SignInCode({
 }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
-  const [navigating, setNavigating] = useState(false);
+  const [navigating, setNavigating] = useNavigationPending();
   const {
     control,
     handleSubmit,
@@ -415,7 +417,6 @@ function SignInCode({
       await authClient.signIn.emailOtp({ email, otp });
       setNavigating(true);
       router.replace(safeReturnPath(redirectTo, "/dashboard"));
-      router.refresh();
     } catch (err) {
       setFormError(authErrorMessage(err));
       setValue("otp", "");

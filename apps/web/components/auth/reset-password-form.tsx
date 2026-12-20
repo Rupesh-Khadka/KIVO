@@ -28,6 +28,7 @@ import { authHref } from "./auth-links";
 import { FormAlert } from "./form-alert";
 import { OtpField } from "./otp-field";
 import { useCooldown } from "./use-cooldown";
+import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 const linkClass =
   "text-primary rounded-sm font-medium whitespace-nowrap underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -46,7 +47,7 @@ export function ResetPasswordForm() {
   const knownEmail = emailParam.success ? emailParam.data : null;
 
   const [formError, setFormError] = useState<string | null>(null);
-  const [navigating, setNavigating] = useState(false);
+  const [navigating, setNavigating] = useNavigationPending();
   const [resending, setResending] = useState(false);
   // Set after OTP_EXPIRED / TOO_MANY_ATTEMPTS: Better Auth deletes the code
   // after 3 wrong tries, so later tries can't succeed until a new one is sent.

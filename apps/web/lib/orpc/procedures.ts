@@ -1,6 +1,10 @@
 import "server-only";
-import { contract } from "@kivo/shared/contract";
-import { implement } from "@orpc/server";
+import { contract, type AppContract } from "@kivo/shared/contract";
+import type {
+  InferRouterContractErrorMap,
+  ORPCErrorConstructorMap,
+} from "@orpc/contract";
+import { implement, type MiddlewareOptions } from "@orpc/server";
 import { getMembership, getSession } from "@/lib/auth/session";
 
 /**
@@ -37,11 +41,27 @@ export const authedProcedure = os.use(async ({ next, errors }) => {
 });
 
 /**
+ * Errors of the procedures that `ownerProcedure` serves. `os.use` only types
+ * the errors every contract procedure shares, and `onboarding.createWorkspace`
+ * has no `NO_WORKSPACE`; at runtime each procedure gets its own error map, so
+ * this is accurate as long as `ownerProcedure` is only used on `me`.
+ */
+type OwnerErrorMap = InferRouterContractErrorMap<Pick<AppContract, "me">>;
+
+/**
  * Authed + the owner's workspace membership. `workspaceId` comes only from the
  * membership looked up by the trusted session user id, never from input.
  */
 export const ownerProcedure = authedProcedure.use(
-  async ({ context, next, errors }) => {
+  async ({
+    context,
+    next,
+    errors,
+  }: MiddlewareOptions<
+    { user: { id: string } },
+    unknown,
+    ORPCErrorConstructorMap<OwnerErrorMap>
+  >) => {
     const membership = await getMembership(context.user.id);
     if (!membership) {
       throw errors.NO_WORKSPACE();

@@ -8,9 +8,15 @@ export const metadata: Metadata = { title: "Create your account · KIVO" };
 
 export default function Page({ searchParams }: PageProps<"/auth/sign-up">) {
   return (
-    <Suspense fallback={<AuthCardSkeleton />}>
-      <RedirectIfSignedIn searchParams={searchParams} />
-      <SignUpForm />
-    </Suspense>
+    <>
+      {/* Own boundary with no fallback: the session check (a network call
+          for signed-out visitors) must not hold back the form. */}
+      <Suspense fallback={null}>
+        <RedirectIfSignedIn searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={<AuthCardSkeleton />}>
+        <SignUpForm />
+      </Suspense>
+    </>
   );
 }

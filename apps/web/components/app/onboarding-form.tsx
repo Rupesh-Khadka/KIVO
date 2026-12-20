@@ -1,10 +1,10 @@
- "use client";
+"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isDefinedError } from "@orpc/client";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+
 import { useForm } from "react-hook-form";
 import {
   WORKSPACE_NAME_MAX_LENGTH,
@@ -23,17 +23,20 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { orpc } from "@/lib/orpc/client";
+import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 /** First-run step: "What's your business called?" → creates the workspace. */
 export function OnboardingForm() {
   const router = useRouter();
-  const [navigating, setNavigating] = useState(false);
+  const [navigating, setNavigating] = useNavigationPending();
   const createWorkspace = useMutation(
     orpc.onboarding.createWorkspace.mutationOptions({
       onSuccess: () => {
         setNavigating(true);
+        // `replace` alone renders the dashboard fresh; a `router.refresh()`
+        // would render it a second time (session, membership and workspace
+        // reads all over again) before the page settles.
         router.replace("/dashboard");
-        router.refresh();
       },
       onError: (error) => {
         if (isDefinedError(error) && error.code === "UNAUTHORIZED") {

@@ -20,12 +20,13 @@ import { authErrorMessage, readAuthError } from "./auth-errors";
 import { authHref, RETURN_PATH_PARAM } from "./auth-links";
 import { FormAlert } from "./form-alert";
 import { GoogleButton, OrDivider } from "./google-button";
+import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 export function SignUpForm() {
   const router = useRouter();
   const redirectTo = useSearchParams().get(RETURN_PATH_PARAM);
   const [formError, setFormError] = useState<React.ReactNode>(null);
-  const [navigating, setNavigating] = useState(false);
+  const [navigating, setNavigating] = useNavigationPending();
   const {
     register,
     handleSubmit,
@@ -89,7 +90,7 @@ export function SignUpForm() {
         <p>
           Already have an account?{" "}
           <Link
-            className="text-primary rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="text-primary focus-visible:ring-ring/50 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3"
             href={authHref("/auth/sign-in", { redirectTo })}
           >
             Sign in

@@ -1,14 +1,11 @@
-// Server-only database access layer (Prisma 8 + Neon Postgres + pgvector).
-// Every workspace-scoped query must require WorkspaceScope to enforce tenant isolation.
+// Server-only database access (Prisma 8 + Neon Postgres).
+// Workspace-scoped reads take a `workspaceId` from trusted server context only.
 import "server-only";
 
-export type { WorkspaceScope } from "./scope";
 export {
   createWorkspaceForOwner,
   findMembershipByUserId,
   getWorkspace,
-  renameWorkspace,
-  type MemberRole,
   type Membership,
   type WorkspaceSummary,
 } from "./workspaces";

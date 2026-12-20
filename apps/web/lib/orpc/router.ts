@@ -1,9 +1,5 @@
 import "server-only";
-import {
-  createWorkspaceForOwner,
-  getWorkspace,
-  renameWorkspace,
-} from "@kivo/database";
+import { createWorkspaceForOwner, getWorkspace } from "@kivo/database";
 import { authedProcedure, os, ownerProcedure } from "./procedures";
 
 export const router = os.router({
@@ -18,11 +14,6 @@ export const router = os.router({
       user: context.user,
       workspace: await getWorkspace({ workspaceId: context.workspaceId }),
     })),
-  },
-  workspace: {
-    rename: ownerProcedure.workspace.rename.handler(({ input, context }) =>
-      renameWorkspace({ workspaceId: context.workspaceId }, input.name),
-    ),
   },
 });
 

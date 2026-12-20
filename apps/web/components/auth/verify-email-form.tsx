@@ -27,6 +27,7 @@ import { authHref, RETURN_PATH_PARAM } from "./auth-links";
 import { FormAlert } from "./form-alert";
 import { OtpField } from "./otp-field";
 import { useCooldown } from "./use-cooldown";
+import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 const linkClass =
   "text-primary rounded-sm font-medium whitespace-nowrap underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -42,7 +43,7 @@ export function VerifyEmailForm() {
   const knownEmail = emailParam.success ? emailParam.data : null;
 
   const [formError, setFormError] = useState<string | null>(null);
-  const [navigating, setNavigating] = useState(false);
+  const [navigating, setNavigating] = useNavigationPending();
   const [resending, setResending] = useState(false);
   // Set after OTP_EXPIRED / TOO_MANY_ATTEMPTS: Better Auth deletes the code
   // after 3 wrong tries, so later tries can't succeed until a new one is sent.
@@ -124,9 +125,12 @@ export function VerifyEmailForm() {
       signedIn = false;
     }
     if (signedIn) {
-      // The server gate sends workspace-less owners on to /onboarding.
-      router.replace(safeReturnPath(redirectTo, "/dashboard"));
-      router.refresh();
+      // A just-verified owner can't have a workspace yet (creating one needs
+      // a verified email), so go straight to onboarding instead of bouncing
+      // through the dashboard gate. No `router.refresh()`: dynamic pages are
+      // never served from the client cache, so `replace` already renders
+      // fresh, and a refresh would render the route a second time.
+      router.replace(safeReturnPath(redirectTo, "/onboarding"));
     } else {
       router.replace(
         authHref("/auth/sign-in", { redirectTo, notice: "verified" }),
