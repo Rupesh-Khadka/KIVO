@@ -1,0 +1,32 @@
+{
+  "name": "@kivo/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "contract:emit": "prisma contract emit",
+    "migration:plan": "prisma migration plan",
+    "db:migrate": "prisma db migrate",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@kivo/shared": "workspace:*",
+    "@prisma/orm-family-sql": "8.0.0-rc.29",
+    "@prisma/orm-framework": "8.0.0-rc.29",
+    "@prisma/orm-postgres": "8.0.0-rc.29",
+    "@prisma/orm-target-postgres": "8.0.0-rc.29",
+    "@prisma/orm-toolchain": "8.0.0-rc.29",
+    "pg": "^8.23.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@kivo/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/pg": "^8.23.1",
+    "prisma": "8.0.0-rc.45"
+  }
+}

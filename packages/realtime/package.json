@@ -1,0 +1,22 @@
+{
+  "name": "@kivo/realtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./events": "./src/events.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@kivo/shared": "workspace:*",
+    "partysocket": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@kivo/config": "workspace:*"
+  }
+}

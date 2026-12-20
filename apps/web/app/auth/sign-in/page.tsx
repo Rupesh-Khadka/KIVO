@@ -1,0 +1,16 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { AuthCardSkeleton } from "@/components/auth/auth-card";
+import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
+import { SignInForm } from "@/components/auth/sign-in-form";
+
+export const metadata: Metadata = { title: "Sign in · KIVO" };
+
+export default function Page({ searchParams }: PageProps<"/auth/sign-in">) {
+  return (
+    <Suspense fallback={<AuthCardSkeleton />}>
+      <RedirectIfSignedIn searchParams={searchParams} />
+      <SignInForm />
+    </Suspense>
+  );
+}

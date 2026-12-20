@@ -1,0 +1,483 @@
+/*
+ * Landing page: tokens, layout locks, and entrance motion.
+ * Everything that Tailwind utilities can't express cleanly lives here.
+ * See design.md for the system these values belong to.
+ */
+
+/* Force black before anything paints, so the page can never flash white. */
+html:has(.kv-landing),
+html:has(.kv-landing) body {
+  background: #06121f !important;
+  color: #ffffff;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- Tokens (default, ~1440px) ---------- */
+.kv-landing {
+  --bg: #06121f;
+  --text: #ffffff;
+  --muted: var(--palette-mist);
+  --stat: var(--palette-frost);
+  --border: rgb(188 220 240 / 0.22);
+  --border-soft: rgb(188 220 240 / 0.14);
+
+  --logo: 15.5px;
+  --logo-mark: 22px;
+  --nav: 14px;
+  --nav-h: 40px;
+  --nav-px: 18px;
+  --nav-gap: 8px;
+  --btn: 13.5px;
+  --btn-h: 40px;
+  --hero-btn-h: 42px;
+  --h1: 48px;
+  --lede: 15.5px;
+  --badge: 12.5px;
+  --badge-mb: 22px;
+  --stat-size: 13.5px;
+  --stat-icon: 20px;
+  --stat-wide-w: 38px;
+  --stat-wide-h: 21px;
+  --header-y: 22px;
+  --header-x: 40px;
+  --stats-x: 72px;
+  --stats-y: 36px;
+  --hero-gap: 85px;
+  --copy-max: 860px;
+  --lede-max: 470px;
+  --lede-mt: 18px;
+  --actions-mt: 26px;
+  --actions-gap: 10px;
+}
+
+@media (min-width: 1600px) {
+  .kv-landing {
+    --logo: 17px;
+    --logo-mark: 24px;
+    --nav: 15px;
+    --nav-h: 44px;
+    --nav-px: 20px;
+    --btn: 15px;
+    --btn-h: 44px;
+    --hero-btn-h: 48px;
+    --h1: 64px;
+    --lede: 18px;
+    --badge: 13.5px;
+    --badge-mb: 26px;
+    --stat-size: 15px;
+    --stat-icon: 22px;
+    --stat-wide-w: 45px;
+    --stat-wide-h: 24px;
+    --header-y: 28px;
+    --header-x: 64px;
+    --stats-x: 96px;
+    --stats-y: 44px;
+    --copy-max: 980px;
+    --lede-max: 540px;
+    --lede-mt: 22px;
+    --actions-mt: 30px;
+    --actions-gap: 12px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .kv-landing {
+    --logo: 18px;
+    --logo-mark: 26px;
+    --nav: 16px;
+    --nav-h: 48px;
+    --nav-px: 22px;
+    --nav-gap: 10px;
+    --btn: 16px;
+    --btn-h: 48px;
+    --hero-btn-h: 52px;
+    --h1: 76px;
+    --lede: 20px;
+    --badge: 14.5px;
+    --stat-size: 16px;
+    --stat-wide-w: 48px;
+    --stat-wide-h: 26px;
+    --header-y: 32px;
+    --header-x: 80px;
+    --stats-x: 120px;
+    --stats-y: 52px;
+    --copy-max: 1120px;
+    --lede-max: 620px;
+  }
+  .kv-landing .kv-btn {
+    padding-inline: 22px;
+  }
+  .kv-landing .kv-badge {
+    padding: 10px 15px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .kv-landing {
+    --h1: 88px;
+    --lede: 22px;
+    --header-x: 120px;
+    --stats-x: 160px;
+    --copy-max: 1280px;
+    --lede-max: 680px;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .kv-landing {
+    --h1: 54px;
+    --lede: 16px;
+    --header-x: 48px;
+    --stats-x: 80px;
+    --copy-max: 900px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1279px) {
+  .kv-landing {
+    --logo: 15px;
+    --nav: 13px;
+    --nav-h: 36px;
+    --nav-px: 14px;
+    --btn: 13px;
+    --btn-h: 38px;
+    --hero-btn-h: 40px;
+    --h1: 42px;
+    --lede: 15px;
+    --badge: 12px;
+    --badge-mb: 16px;
+    --stat-size: 12.5px;
+    --header-y: 16px;
+    --header-x: 28px;
+    --stats-x: 36px;
+    --stats-y: 28px;
+    --hero-gap: 64px;
+    --copy-max: 760px;
+    --lede-max: 440px;
+    --lede-mt: 14px;
+    --actions-mt: 20px;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 850px) {
+  .kv-landing {
+    --header-y: 14px;
+    --stats-y: 24px;
+    --hero-gap: 48px;
+    --h1: 40px;
+    --badge-mb: 12px;
+    --lede-mt: 12px;
+    --actions-mt: 16px;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 720px) {
+  .kv-landing {
+    --h1: 34px;
+    --lede: 14px;
+    --hero-gap: 32px;
+    --stats-y: 18px;
+    --nav-h: 30px;
+    --btn-h: 34px;
+    --hero-btn-h: 36px;
+    --badge-mb: 8px;
+  }
+}
+
+/* Desktop: one frame, no scroll. */
+@media (min-width: 901px) {
+  html:has(.kv-landing),
+  html:has(.kv-landing) body {
+    height: 100%;
+    overflow: hidden;
+  }
+  .kv-page {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+/* Phone. */
+@media (max-width: 900px) {
+  html:has(.kv-landing),
+  html:has(.kv-landing) body {
+    height: auto;
+    overflow-y: auto;
+  }
+  html:has(body.menu-open),
+  body.menu-open {
+    overflow: hidden;
+  }
+  .kv-landing {
+    --logo: 16px;
+    --btn: 15px;
+    --btn-h: 46px;
+    --hero-btn-h: 48px;
+    --h1: 36px;
+    --lede: 16.5px;
+    --badge: 13.5px;
+    --stat-size: 15px;
+    --header-y: 16px;
+    --header-x: 18px;
+    --stats-x: 20px;
+    --stats-y: 28px;
+    --hero-gap: 36px;
+    --copy-max: 100%;
+    --lede-max: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .kv-landing {
+    --h1: 34px;
+    --lede: 16px;
+    --header-x: 16px;
+  }
+}
+
+/* ---------- Mobile menu ---------- */
+@media (max-width: 900px) {
+  .kv-nav {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    justify-self: stretch;
+    align-self: stretch;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 96px 22px 32px;
+    padding-top: max(96px, calc(env(safe-area-inset-top) + 88px));
+    background: transparent;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.28s ease,
+      visibility 0.28s ease;
+  }
+  body.menu-open .kv-nav {
+    opacity: 1;
+    visibility: visible;
+  }
+  .kv-nav a {
+    width: 100%;
+    height: 56px;
+    justify-content: center;
+    font-size: 19px;
+    border-radius: 10px;
+  }
+  .kv-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgb(6 18 31 / 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.28s ease,
+      visibility 0.28s ease;
+  }
+  body.menu-open .kv-backdrop {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.kv-burger-bar {
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease;
+}
+body.menu-open .kv-burger-bar:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+body.menu-open .kv-burger-bar:nth-child(2) {
+  opacity: 0;
+}
+body.menu-open .kv-burger-bar:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+
+/* ---------- Entrance motion ---------- */
+
+/* Resting opacity is 1, so the page is never blank if animations fail. */
+.appear {
+  animation-duration: 1.05s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-delay: var(--d, 0.08s);
+}
+.appear--scale {
+  animation-name: kv-in-scale;
+}
+.appear--soft {
+  animation-name: kv-in-soft;
+}
+.appear--mask {
+  animation-name: kv-in-mask;
+}
+.appear--pop {
+  animation-name: kv-in-pop;
+}
+.appear--btn {
+  animation-name: kv-in-btn;
+}
+.appear--side {
+  animation-name: kv-in-side;
+}
+.appear--stat {
+  animation-name: kv-in-stat;
+}
+
+.kv-hero-media {
+  animation: kv-in-media 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kv-badge-star {
+  animation: kv-in-star 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+}
+.kv-headline em {
+  animation: kv-in-em 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.72s both;
+}
+
+.appear.is-in,
+.kv-hero-media.is-in {
+  animation: none;
+  opacity: 1;
+  transform: none;
+  clip-path: none;
+  filter: none;
+}
+
+@keyframes kv-in-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes kv-in-soft {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes kv-in-mask {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes kv-in-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes kv-in-btn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kv-in-side {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes kv-in-stat {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes kv-in-star {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-50deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.2) rotate(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kv-in-em {
+  from {
+    opacity: 0.35;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+@keyframes kv-in-media {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kv-landing *,
+  .kv-landing *::before,
+  .kv-landing *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .kv-landing .appear,
+  .kv-landing .kv-hero-media,
+  .kv-landing .kv-headline em,
+  .kv-landing .kv-badge-star {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    filter: none;
+  }
+}

@@ -1,0 +1,24 @@
+node_modules/
+.pnpm-store/
+pnpm-lock.yaml
+.next/
+out/
+build/
+dist/
+.wrangler/
+.vercel/
+apps/web/public/embed.js
+*.tsbuildinfo
+next-env.d.ts
+PRD.md
+TECH-STACK.md
+Architecture_Setup.md
+# Emitted by Prisma (contract emit / migration plan); migrations are hashed.
+packages/database/src/prisma/contract.json
+packages/database/src/prisma/contract.d.ts
+packages/database/migrations/
+
+# Prisma-generated output (keep byte-exact)
+packages/database/migrations/
+packages/database/src/prisma/contract.json
+packages/database/src/prisma/contract.d.ts

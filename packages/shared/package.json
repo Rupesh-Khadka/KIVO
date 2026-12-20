@@ -1,0 +1,25 @@
+{
+  "name": "@kivo/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./conversation": "./src/conversation.ts",
+    "./auth": "./src/auth.ts",
+    "./workspace": "./src/workspace.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@orpc/contract": "catalog:",
+    "@orpc/openapi": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@kivo/config": "workspace:*"
+  }
+}

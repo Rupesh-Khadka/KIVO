@@ -1,0 +1,41 @@
+// use prisma-8
+
+// KIVO data contract (Prisma ORM 8). Edit this file, then run
+// `pnpm --filter @kivo/database contract:emit` and `migration:plan`.
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+native_enum MemberRole {
+  owner = "owner"
+
+  @@map("member_role")
+}
+
+model Workspace {
+  id        Uuid              @id @onCreate(uuid())
+  name      String
+  createdAt DateTime          @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt temporal.UpdatedAt @default(now()) @map("updated_at")
+  members   Member[]
+
+  @@map("workspaces")
+}
+
+// One row per (workspace, Neon Auth user). `userId` is the Neon Auth user id
+// stored as plain text with no foreign key into the `neon_auth` schema.
+// UNIQUE(user_id) enforces one workspace per owner (PRD A-2).
+model Member {
+  id          Uuid               @id @onCreate(uuid())
+  workspaceId Uuid               @map("workspace_id")
+  userId      String             @unique @map("user_id")
+  role        pg.enum(MemberRole) @default("owner")
+  createdAt   DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt   temporal.UpdatedAt @default(now()) @map("updated_at")
+  workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("members")
+}

@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.pnp
+.pnp.*
+.pnpm-debug.log*
+
+# Next.js & build outputs
+.next/
+out/
+build/
+dist/
+.vercel/
+.wrangler/
+
+# Embed bundle (rebuilt by dev and build)
+apps/web/public/embed.js
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS & Editors
+.DS_Store
+*.pem
+*.tsbuildinfo
+next-env.d.ts
