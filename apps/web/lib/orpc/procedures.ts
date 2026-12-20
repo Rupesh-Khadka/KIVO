@@ -44,11 +44,9 @@ export const authedProcedure = os.use(async ({ next, errors }) => {
  * Errors of the procedures that `ownerProcedure` serves. `os.use` only types
  * the errors every contract procedure shares, and `onboarding.createWorkspace`
  * has no `NO_WORKSPACE`; at runtime each procedure gets its own error map, so
- * this is accurate as long as `ownerProcedure` is only used on these routers.
+ * this is accurate as long as `ownerProcedure` is only used on `me`.
  */
-type OwnerErrorMap = InferRouterContractErrorMap<
-  Pick<AppContract, "me" | "workspace">
->;
+type OwnerErrorMap = InferRouterContractErrorMap<Pick<AppContract, "me">>;
 
 /**
  * Authed + the owner's workspace membership. `workspaceId` comes only from the
