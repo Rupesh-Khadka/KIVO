@@ -11,7 +11,6 @@ export const workspaceNameSchema = z
     `Use at most ${WORKSPACE_NAME_MAX_LENGTH} characters.`,
   )
   // Control characters (incl. NUL, which Postgres rejects in text columns).
-  // eslint-disable-next-line no-control-regex
   .refine((name) => !/[\u0000-\u001f\u007f]/.test(name), {
     message: "Use letters, numbers and punctuation only.",
   });
