@@ -8,6 +8,7 @@ import { FieldSeparator } from "@/components/ui/field";
 import { authErrorMessage } from "./auth-errors";
 import { absoluteUrl } from "./auth-links";
 import { FormAlert } from "./form-alert";
+import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 function GoogleIcon() {
   return (
@@ -43,7 +44,7 @@ export function GoogleButton({
   redirectTo: string | null;
   disabled?: boolean;
 }) {
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useNavigationPending();
   const [error, setError] = useState<string | null>(null);
 
   // Coming back from Google via the back button can restore this page from
@@ -54,7 +55,7 @@ export function GoogleButton({
     };
     window.addEventListener("pageshow", onPageShow);
     return () => window.removeEventListener("pageshow", onPageShow);
-  }, []);
+  }, [setPending]);
 
   async function onClick() {
     setError(null);

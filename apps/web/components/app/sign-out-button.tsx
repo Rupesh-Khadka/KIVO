@@ -3,15 +3,16 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOutIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth/client";
+import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 export function SignOutButton() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useNavigationPending();
 
   async function signOut() {
     if (pending) return;
