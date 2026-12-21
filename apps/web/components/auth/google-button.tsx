@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth/client";
 import { Button } from "@/components/ui/button";
 import { FieldSeparator } from "@/components/ui/field";
-import { authErrorMessage } from "./auth-errors";
-import { absoluteUrl } from "./auth-links";
-import { FormAlert } from "./form-alert";
+import { authErrorMessage } from "@/lib/auth/errors";
+import { absoluteUrl } from "@/lib/auth/links";
+import { FormAlert } from "@/components/form/auth/form-alert";
 import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 function GoogleIcon() {

@@ -1,5 +1,5 @@
 import "server-only";
-import { getDb } from "./db";
+import { getDb } from "../db";
 
 export interface Membership {
   readonly workspaceId: string;

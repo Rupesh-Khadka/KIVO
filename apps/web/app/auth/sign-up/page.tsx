@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthCardSkeleton } from "@/components/auth/auth-card";
 import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
-import { SignUpForm } from "@/components/auth/sign-up-form";
+import { SignUpForm } from "@/components/form/auth/sign-up-form";
 
 export const metadata: Metadata = { title: "Create your account · KIVO" };
 

@@ -27,7 +27,7 @@ Training data is stale for these — consult `TECH-STACK.md` §14 before writing
 
 - **Next.js 16**: App Router (no `src/`), `after()`, local docs in `apps/web/node_modules/next/dist/docs/`.
 - **oRPC v2 beta**: Pinned exact `2.0.0-beta.x` (`orpc.dev`, not v1).
-- **Prisma 8 RC**: contract-first ORM (`contract.prisma` → `contract.json`; requires Node 24+).
+- **Prisma 8 RC**: contract-first ORM (`packages/database/src/prisma/schema/*.prisma`, one file per domain, each starting with `// use prisma-8` → `contract.json`; requires Node 24+).
 - **Neon Platform**: Neon Auth (Managed Better Auth).
 
 ## Verification Gate

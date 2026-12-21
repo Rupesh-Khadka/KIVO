@@ -22,19 +22,19 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { AuthCard } from "./auth-card";
+import { AuthCard } from "@/components/auth/auth-card";
 import {
   authErrorMessage,
   callbackErrorMessage,
   lookup,
   readAuthError,
-} from "./auth-errors";
-import { absoluteUrl, authHref, RETURN_PATH_PARAM } from "./auth-links";
-import { FormAlert } from "./form-alert";
-import { GoogleButton, OrDivider } from "./google-button";
-import { OtpField } from "./otp-field";
-import { PASSWORDLESS_MODE } from "./passwordless-mode";
-import { useCooldown } from "./use-cooldown";
+} from "@/lib/auth/errors";
+import { absoluteUrl, authHref, RETURN_PATH_PARAM } from "@/lib/auth/links";
+import { FormAlert } from "@/components/form/auth/form-alert";
+import { GoogleButton, OrDivider } from "@/components/auth/google-button";
+import { OtpField } from "@/components/form/auth/otp-field";
+import { PASSWORDLESS_MODE } from "@/lib/auth/passwordless-mode";
+import { useCooldown } from "@/hooks/use-cooldown";
 import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 const NOTICES: Record<string, string> = {

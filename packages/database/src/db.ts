@@ -1,4 +1,5 @@
 import "server-only";
+import net from "node:net";
 import postgres from "@prisma/orm-postgres/runtime";
 import { contractFromJson } from "@prisma/orm-postgres/static";
 import type { Contract } from "./prisma/contract.d.ts";
@@ -6,12 +7,27 @@ import contractJson from "./prisma/contract.json" with { type: "json" };
 
 const contract = contractFromJson<Contract>(contractJson);
 
+// The database is far away (~280 ms round trip). Node tries each DNS address
+// for only 250 ms before moving to the next one, so every new connection
+// wasted ~1.25 s cycling through them. Give each try 500 ms instead. This is
+// process-wide, so the Neon Auth fetches benefit too.
+net.setDefaultAutoSelectFamilyAttemptTimeout(500);
+
+// Opening a connection costs ~2 s (TCP + TLS + auth over that distance), so
+// keep idle ones for 4 minutes instead of pg's 30 s default; still under
+// Neon's 5-minute scale-to-zero so the pool lets go before compute suspends.
+const POOL_IDLE_TIMEOUT_MS = 4 * 60 * 1000;
+
 function createClient() {
   const url = process.env["DATABASE_URL"];
   if (!url) {
     throw new Error("DATABASE_URL is not set.");
   }
-  return postgres({ contract, url });
+  return postgres({
+    contract,
+    url,
+    poolOptions: { idleTimeoutMillis: POOL_IDLE_TIMEOUT_MS },
+  });
 }
 
 export type Db = ReturnType<typeof createClient>;

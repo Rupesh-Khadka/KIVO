@@ -1,0 +1,12 @@
+// use prisma-8
+// Every .prisma file in this folder needs the line above, or Prisma silently
+// skips it (and migration:plan would then try to drop its tables).
+
+// KIVO data contract (Prisma ORM 8), split by domain: one .prisma file per
+// domain in this folder, merged into one contract. Edit these files, then run
+// `pnpm --filter @kivo/database contract:emit` and `migration:plan`.
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}

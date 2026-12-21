@@ -9,7 +9,7 @@ import { router } from "./router";
 /**
  * Server-side oRPC client: calls procedures in-process (no HTTP) with the
  * incoming request's headers, so the same auth middleware runs. Use it in
- * Server Components (inside <Suspense>) to gate pages or prefetch.
+ * Server Components (inside <Suspense>) to prefetch.
  */
 export const serverClient = createRouterClient(router, {
   context: async () => ({ headers: await headers() }),

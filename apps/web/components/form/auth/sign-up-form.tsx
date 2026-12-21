@@ -15,11 +15,11 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { AuthCard } from "./auth-card";
-import { authErrorMessage, readAuthError } from "./auth-errors";
-import { authHref, RETURN_PATH_PARAM } from "./auth-links";
-import { FormAlert } from "./form-alert";
-import { GoogleButton, OrDivider } from "./google-button";
+import { AuthCard } from "@/components/auth/auth-card";
+import { authErrorMessage, readAuthError } from "@/lib/auth/errors";
+import { authHref, RETURN_PATH_PARAM } from "@/lib/auth/links";
+import { FormAlert } from "@/components/form/auth/form-alert";
+import { GoogleButton, OrDivider } from "@/components/auth/google-button";
 import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 export function SignUpForm() {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthCardSkeleton } from "@/components/auth/auth-card";
-import { VerifyEmailForm } from "@/components/auth/verify-email-form";
+import { VerifyEmailForm } from "@/components/form/auth/verify-email-form";
 
 export const metadata: Metadata = { title: "Verify your email · KIVO" };
 

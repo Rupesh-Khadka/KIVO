@@ -40,7 +40,8 @@ if (directUrl) {
 
 export default definePrismaConfig({
   orm: ormConfig({
-    contract: "./src/prisma/contract.prisma",
+    contract: "./src/prisma/schema/*.prisma",
+    output: "./src/prisma",
     migrations: { dir: "./migrations" },
     db: {
       connection: directUrl,

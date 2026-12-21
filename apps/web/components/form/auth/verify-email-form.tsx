@@ -3,11 +3,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { emailSchema, resetPasswordSchema } from "@kivo/shared/auth";
+import {
+  emailSchema,
+  safeReturnPath,
+  verifyEmailSchema,
+} from "@kivo/shared/auth";
 import { authClient } from "@/lib/auth/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,32 +21,24 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { AuthCard } from "./auth-card";
-import {
-  authErrorMessage,
-  GENERIC_ERROR,
-  RATE_LIMITED,
-  readAuthError,
-} from "./auth-errors";
-import { authHref } from "./auth-links";
-import { FormAlert } from "./form-alert";
-import { OtpField } from "./otp-field";
-import { useCooldown } from "./use-cooldown";
+import { AuthCard } from "@/components/auth/auth-card";
+import { authErrorMessage, readAuthError } from "@/lib/auth/errors";
+import { authHref, RETURN_PATH_PARAM } from "@/lib/auth/links";
+import { FormAlert } from "@/components/form/auth/form-alert";
+import { OtpField } from "@/components/form/auth/otp-field";
+import { useCooldown } from "@/hooks/use-cooldown";
 import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 const linkClass =
   "text-primary rounded-sm font-medium whitespace-nowrap underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
 
-// `resetPasswordSchema` is refined (confirm must match), so intersect rather than extend.
-const formSchema = z.intersection(
-  z.object({ email: emailSchema }),
-  resetPasswordSchema,
-);
+const formSchema = verifyEmailSchema.extend({ email: emailSchema });
 type FormValues = z.infer<typeof formSchema>;
 
-export function ResetPasswordForm() {
+export function VerifyEmailForm() {
   const router = useRouter();
   const params = useSearchParams();
+  const redirectTo = params.get(RETURN_PATH_PARAM);
   const emailParam = emailSchema.safeParse(params.get("email") ?? "");
   const knownEmail = emailParam.success ? emailParam.data : null;
 
@@ -55,11 +51,31 @@ export function ResetPasswordForm() {
   const cooldown = useCooldown(30);
   const startCooldown = cooldown.start;
 
-  // `?sent=1` (from forgot password): a code was just sent.
+  // `?sent=1` (from sign-up / forgot password): a code was just sent, so hold
+  // the resend button for the cooldown instead of inviting an instant resend.
   const justSent = params.get("sent") === "1";
   useEffect(() => {
     if (justSent) startCooldown();
   }, [justSent, startCooldown]);
+
+  // `?send=1` (from the `(user)` layout guard, for a session whose email isn't verified
+  // yet): send one fresh code on arrival, then drop the flag from the URL.
+  const autoSent = useRef(false);
+  const shouldAutoSend = params.get("send") === "1" && knownEmail !== null;
+  useEffect(() => {
+    if (!shouldAutoSend || !knownEmail || autoSent.current) return;
+    autoSent.current = true;
+    router.replace(
+      authHref("/auth/verify-email", { email: knownEmail, redirectTo }),
+    );
+    authClient.emailOtp
+      .sendVerificationOtp({ email: knownEmail, type: "email-verification" })
+      .then(() => {
+        toast.success("We sent you a new code.");
+        startCooldown();
+      })
+      .catch((err: unknown) => setFormError(authErrorMessage(err)));
+  }, [shouldAutoSend, knownEmail, redirectTo, router, startCooldown]);
 
   const {
     control,
@@ -72,33 +88,54 @@ export function ResetPasswordForm() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      email: knownEmail ?? "",
-      otp: "",
-      password: "",
-      confirmPassword: "",
-    },
+    defaultValues: { email: knownEmail ?? "", otp: "" },
   });
 
-  async function onSubmit({ email, otp, password }: FormValues) {
+  async function onSubmit({ email, otp }: FormValues) {
     setFormError(null);
     try {
-      await authClient.emailOtp.resetPassword({ email, otp, password });
+      await authClient.emailOtp.verifyEmail({ email, otp });
     } catch (err) {
       const { code } = readAuthError(err);
-      if (code === "OTP_EXPIRED" || code === "TOO_MANY_ATTEMPTS") {
-        setValue("otp", "");
-        setNeedsNewCode(true);
-      } else if (code === "INVALID_OTP") {
-        setValue("otp", "");
-        setFocus("otp");
+      // Defensive: a fresh sign-up never reaches this page already verified,
+      // but a stale tab or second device can.
+      if (code === "EMAIL_ALREADY_VERIFIED") {
+        setNavigating(true);
+        router.replace(
+          authHref("/auth/sign-in", { redirectTo, notice: "verified" }),
+        );
+        return;
       }
       setFormError(authErrorMessage(err));
+      setValue("otp", "");
+      if (code === "OTP_EXPIRED" || code === "TOO_MANY_ATTEMPTS") {
+        setNeedsNewCode(true);
+      } else {
+        setFocus("otp");
+      }
       return;
     }
-    // Reset revokes every session, so the owner signs in again.
     setNavigating(true);
-    router.replace(authHref("/auth/sign-in", { notice: "password-reset" }));
+    // Auto sign-in after verification is on; confirm the session exists.
+    let signedIn = false;
+    try {
+      const session = await authClient.getSession();
+      signedIn = !!session?.data?.session;
+    } catch {
+      signedIn = false;
+    }
+    if (signedIn) {
+      // A just-verified owner can't have a workspace yet (creating one needs
+      // a verified email), so go straight to onboarding instead of bouncing
+      // through the dashboard guards. No `router.refresh()`: dynamic pages are
+      // never served from the client cache, so `replace` already renders
+      // fresh, and a refresh would render the route a second time.
+      router.replace(safeReturnPath(redirectTo, "/onboarding"));
+    } else {
+      router.replace(
+        authHref("/auth/sign-in", { redirectTo, notice: "verified" }),
+      );
+    }
   }
 
   async function resend() {
@@ -106,58 +143,74 @@ export function ResetPasswordForm() {
     setFormError(null);
     setResending(true);
     try {
-      await authClient.emailOtp.requestPasswordReset({
+      await authClient.emailOtp.sendVerificationOtp({
         email: getValues("email"),
+        type: "email-verification",
       });
+      toast.success("We sent a new code.");
+      setNeedsNewCode(false);
+      cooldown.start();
     } catch (err) {
-      const { status } = readAuthError(err);
-      if (status === 429) {
-        setFormError(RATE_LIMITED);
-        return;
-      }
-      // Network failure or server error: nothing was sent, so say so.
-      if (status === null || status >= 500) {
-        setFormError(GENERIC_ERROR);
-        return;
-      }
-      // Other 4xx: stay neutral about whether the account exists.
+      setFormError(authErrorMessage(err));
     } finally {
       setResending(false);
     }
-    toast.success("If an account exists, we sent a new code.");
-    setNeedsNewCode(false);
-    cooldown.start();
   }
+
   const busy = isSubmitting || navigating;
 
   return (
     <AuthCard
-      title="Set a new password"
+      title="Check your email"
       description={
         knownEmail ? (
           <>
-            If an account exists for{" "}
+            If{" "}
             <span className="text-foreground font-medium break-all">
               {knownEmail}
-            </span>
-            , we sent it a 6-digit code.{" "}
+            </span>{" "}
+            is new to KIVO, we sent a 6-digit code to it.{" "}
             <Link
               className={linkClass}
-              href={authHref("/auth/forgot-password")}
+              href={authHref("/auth/sign-up", { redirectTo })}
             >
               Use a different email
             </Link>
           </>
         ) : (
-          "Enter your email, the 6-digit code we sent you, and a new password."
+          "Enter your email and the 6-digit code we sent you."
         )
       }
       footer={
-        <p>
-          <Link className={linkClass} href="/auth/sign-in">
-            Back to sign in
-          </Link>
-        </p>
+        <>
+          {knownEmail ? null : (
+            <p className="text-center">
+              Wrong email?{" "}
+              <Link
+                className={linkClass}
+                href={authHref("/auth/sign-up", { redirectTo })}
+              >
+                Sign up again
+              </Link>
+            </p>
+          )}
+          <p className="text-center">
+            Already have an account?{" "}
+            <Link
+              className={linkClass}
+              href={authHref("/auth/sign-in", { redirectTo })}
+            >
+              Sign in
+            </Link>
+            {" · "}
+            <Link
+              className={linkClass}
+              href={authHref("/auth/forgot-password", { email: knownEmail })}
+            >
+              Forgot password?
+            </Link>
+          </p>
+        </>
       }
     >
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -183,11 +236,13 @@ export function ResetPasswordForm() {
             name="otp"
             render={({ field, fieldState }) => (
               <OtpField
-                label="Reset code"
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
                 inputRef={field.ref}
+                onComplete={() => {
+                  if (!busy) void handleSubmit(onSubmit)();
+                }}
                 error={fieldState.error}
                 disabled={navigating || needsNewCode}
                 autoFocus={!!knownEmail}
@@ -199,45 +254,6 @@ export function ResetPasswordForm() {
               Send a new code to keep going.
             </p>
           ) : null}
-          <Field data-invalid={!!errors.password}>
-            <FieldLabel htmlFor="password">New password</FieldLabel>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={!!errors.password}
-              aria-describedby={
-                errors.password ? "password-error" : "password-hint"
-              }
-              {...register("password")}
-            />
-            {errors.password ? (
-              <FieldError id="password-error" errors={[errors.password]} />
-            ) : (
-              <p id="password-hint" className="text-muted-foreground text-xs">
-                At least 8 characters.
-              </p>
-            )}
-          </Field>
-          <Field data-invalid={!!errors.confirmPassword}>
-            <FieldLabel htmlFor="confirmPassword">
-              Confirm new password
-            </FieldLabel>
-            <Input
-              id="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={!!errors.confirmPassword}
-              aria-describedby={
-                errors.confirmPassword ? "confirmPassword-error" : undefined
-              }
-              {...register("confirmPassword")}
-            />
-            <FieldError
-              id="confirmPassword-error"
-              errors={[errors.confirmPassword]}
-            />
-          </Field>
           <Button
             type="submit"
             size="lg"
@@ -246,7 +262,7 @@ export function ResetPasswordForm() {
             disabled={busy || needsNewCode}
             aria-busy={busy}
           >
-            {busy ? "Updating…" : "Update password"}
+            {busy ? "Verifying…" : "Verify email"}
           </Button>
           <Button
             type="button"
