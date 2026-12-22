@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { AuthBrandPanel } from "./auth-brand-panel";
+import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 
 /**
  * The persistent shell of the auth screens, built on shadcn's `login-04`

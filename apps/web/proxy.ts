@@ -1,20 +1,19 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { PATHNAME_HEADER } from "@/lib/auth/links";
 import { auth } from "@/lib/auth/server";
 
-/** Sign-in page; also the param the sign-in page reads (via `safeReturnPath`). */
-const LOGIN_PATH = "/auth/sign-in";
-const RETURN_PATH_PARAM = "redirectTo";
-
 /**
- * Neon Auth route protection. Only checks that a session exists; the
- * emailVerified + workspace checks are enforced server-side by the dashboard
- * gate and oRPC procedures, never here. It also completes the OAuth/magic-link
- * session-verifier exchange, so auth pages must stay in the matcher.
+ * The proxy holds no route rules. Which pages need a session is decided by
+ * folder: everything in `app/(user)` is locked by its layouts (see
+ * `lib/auth/guards.ts`), everything else is public. Here it only:
+ *
+ * 1. Keeps the Neon Auth session fresh (refreshes the signed session-data
+ *    cookie) and completes the OAuth / magic-link session-verifier exchange.
+ * 2. Passes the requested path to the layouts (`PATHNAME_HEADER`), so a
+ *    signed-out visitor returns to that page after sign-in.
  */
-const authMiddleware = auth.middleware({
-  loginUrl: LOGIN_PATH,
-  publicRoutes: ["/"],
-});
+const LOGIN_PATH = "/auth/sign-in";
+const authMiddleware = auth.middleware({ loginUrl: LOGIN_PATH });
 
 /**
  * JSON APIs (`/rpc`, `/api/*`, including `/api/auth`) must reach their handlers so
@@ -27,42 +26,41 @@ function isJsonApi(pathname: string): boolean {
   return pathname === "/api" || pathname.startsWith("/api/");
 }
 
+/** The request with `PATHNAME_HEADER` set to its path and query. */
+function withPathname(req: NextRequest): NextRequest {
+  const headers = new Headers(req.headers);
+  headers.set(PATHNAME_HEADER, `${req.nextUrl.pathname}${req.nextUrl.search}`);
+  return new NextRequest(req, { headers });
+}
+
 /**
- * The SDK redirects to the login URL without a return path (it only copies
- * the original query string). Replace that with `?redirectTo=<path+query>`.
+ * The Neon middleware sends every visitor without a session to the login
+ * page. Route protection lives in the `(user)` layouts instead, so let those
+ * requests through, keeping any cookies it set (e.g. clearing a stale session).
  */
-function withReturnPath(req: NextRequest, res: NextResponse): NextResponse {
+function passLoginRedirect(req: NextRequest, res: NextResponse): NextResponse {
   const location = res.headers.get("location");
-  if (!location || res.status < 300 || res.status >= 400) return res;
+  if (!location) return res;
   const target = new URL(location, req.url);
-  if (
-    target.origin !== req.nextUrl.origin ||
-    target.pathname !== LOGIN_PATH ||
-    req.nextUrl.pathname === LOGIN_PATH
-  ) {
-    return res;
+  if (target.origin !== req.nextUrl.origin || target.pathname !== LOGIN_PATH) {
+    return res; // e.g. the OAuth verifier exchange redirect
   }
-  const login = new URL(LOGIN_PATH, req.url);
-  const returnPath = `${req.nextUrl.pathname}${req.nextUrl.search}`;
-  if (returnPath !== "/dashboard") {
-    login.searchParams.set(RETURN_PATH_PARAM, returnPath);
-  }
-  const redirect = NextResponse.redirect(login, res.status);
+  const next = NextResponse.next({ request: { headers: req.headers } });
   for (const cookie of res.headers.getSetCookie()) {
-    redirect.headers.append("Set-Cookie", cookie);
+    next.headers.append("Set-Cookie", cookie);
   }
-  return redirect;
+  return next;
 }
 
 /** Composable entry: more response steps (e.g. widget CSP) can chain here. */
 export default async function proxy(req: NextRequest): Promise<NextResponse> {
   if (isJsonApi(req.nextUrl.pathname)) return NextResponse.next();
-  const res = await authMiddleware(req);
-  return withReturnPath(req, res);
+  const forwarded = withPathname(req);
+  return passLoginRedirect(forwarded, await authMiddleware(forwarded));
 }
 
 export const config = {
   // Skip Next assets and public files (anything with a file extension, e.g.
-  // /robots.txt, /embed.js) so they are never redirected to sign-in.
+  // /robots.txt, /embed.js).
   matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.[a-zA-Z0-9]+$).*)"],
 };

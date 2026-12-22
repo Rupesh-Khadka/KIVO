@@ -12,7 +12,7 @@ import {
   type WorkspaceNameInput,
 } from "@kivo/shared/workspace";
 import { AuthCard } from "@/components/auth/auth-card";
-import { FormAlert } from "@/components/auth/form-alert";
+import { FormAlert } from "@/components/form/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import {
   Field,

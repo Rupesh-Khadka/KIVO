@@ -19,10 +19,10 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { AuthCard } from "./auth-card";
-import { GENERIC_ERROR, RATE_LIMITED, readAuthError } from "./auth-errors";
-import { authHref } from "./auth-links";
-import { FormAlert } from "./form-alert";
+import { AuthCard } from "@/components/auth/auth-card";
+import { GENERIC_ERROR, RATE_LIMITED, readAuthError } from "@/lib/auth/errors";
+import { authHref } from "@/lib/auth/links";
+import { FormAlert } from "@/components/form/auth/form-alert";
 import { useNavigationPending } from "@/hooks/use-navigation-pending";
 
 export function ForgotPasswordForm() {

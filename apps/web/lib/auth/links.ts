@@ -31,3 +31,10 @@ export function authHref(
 export function absoluteUrl(path: string): string {
   return new URL(safeReturnPath(path), window.location.origin).toString();
 }
+
+/**
+ * Request header `proxy.ts` sets to the requested path, so the `(user)`
+ * layout guards (which can't read the URL) can send a signed-out visitor back
+ * to the page they asked for after sign-in.
+ */
+export const PATHNAME_HEADER = "x-kivo-pathname";

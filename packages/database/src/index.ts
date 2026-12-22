@@ -8,4 +8,4 @@ export {
   getWorkspace,
   type Membership,
   type WorkspaceSummary,
-} from "./workspaces";
+} from "./queries/workspace";
