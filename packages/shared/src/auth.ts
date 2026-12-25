@@ -66,13 +66,13 @@ export const resetPasswordSchema = z
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 /**
- * Returns `value` only if it is a same-origin relative path ("/dashboard?x=1").
+ * Returns `value` only if it is a same-origin relative path ("/home?x=1").
  * Rejects absolute URLs, protocol-relative "//host", backslash tricks and
  * control characters; falls back to `fallback`.
  */
 export function safeReturnPath(
   value: string | null | undefined,
-  fallback = "/dashboard",
+  fallback = "/home",
 ): string {
   if (typeof value !== "string" || value.length === 0 || value.length > 512) {
     return fallback;

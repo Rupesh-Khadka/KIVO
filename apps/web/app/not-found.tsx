@@ -16,12 +16,12 @@ export default function NotFound() {
     <main className="bg-background text-foreground relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 py-16">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(60%_100%_at_50%_0%,var(--palette-mist),transparent)] opacity-60"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(60%_100%_at_50%_0%,var(--palette-mist),transparent)] opacity-60 dark:hidden"
       />
 
       <Link
         href="/"
-        className="text-brand focus-visible:ring-ring/50 absolute top-6 left-6 flex items-center gap-2 rounded-md text-[15.5px] font-semibold tracking-[-0.03em] outline-none focus-visible:ring-3"
+        className="text-brand dark:text-foreground focus-visible:ring-ring/50 absolute top-6 left-6 flex items-center gap-2 rounded-md text-[15.5px] font-semibold tracking-[-0.03em] outline-none focus-visible:ring-3"
       >
         <KivoMark className="size-6" />
         KIVO
@@ -30,7 +30,7 @@ export default function NotFound() {
       <div className="relative flex w-full max-w-md flex-col items-center text-center">
         <p
           aria-hidden="true"
-          className="bg-[linear-gradient(180deg,var(--palette-sky),var(--palette-ocean))] bg-clip-text text-[96px] leading-none font-semibold tracking-[-0.06em] text-transparent sm:text-[128px]"
+          className="bg-[linear-gradient(180deg,var(--palette-sky),var(--palette-ocean))] bg-clip-text text-[96px] leading-none font-semibold tracking-[-0.06em] text-transparent sm:text-[128px] dark:bg-[linear-gradient(180deg,var(--foreground),var(--muted-foreground))]"
         >
           404
         </p>
@@ -59,15 +59,15 @@ export default function NotFound() {
 
         <div className="mt-8 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <Button size="lg" nativeButton={false} render={<Link href="/" />}>
-            Go to home
+            Back to website
           </Button>
           <Button
             size="lg"
             variant="outline"
             nativeButton={false}
-            render={<Link href="/dashboard" />}
+            render={<Link href="/home" />}
           >
-            Go to dashboard
+            Go to home
           </Button>
         </div>
       </div>

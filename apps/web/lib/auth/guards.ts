@@ -12,7 +12,7 @@ const ONBOARDING_PATH = "/onboarding";
  * - signed out → sign-in (with a return path)
  * - email not verified → verify-email
  * - no workspace → onboarding
- * - has a workspace but on onboarding → dashboard
+ * - has a workspace but on onboarding → home
  *
  * It steers pages only: every data read is checked again by the oRPC
  * procedures, and an expired session met during client navigation is caught
@@ -32,5 +32,5 @@ export async function requireUser(): Promise<void> {
   const onOnboarding = path?.split("?")[0] === ONBOARDING_PATH;
   const hasWorkspace = Boolean(await getMembership(user.id));
   if (!hasWorkspace && !onOnboarding) redirect(ONBOARDING_PATH);
-  if (hasWorkspace && onOnboarding) redirect("/dashboard");
+  if (hasWorkspace && onOnboarding) redirect("/home");
 }

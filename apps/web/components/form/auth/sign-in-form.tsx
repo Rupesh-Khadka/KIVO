@@ -175,7 +175,7 @@ function PasswordSignIn({
     setNavigating(true);
     // `replace` alone renders fresh (dynamic pages aren't client-cached); a
     // `router.refresh()` here would render the route a second time.
-    router.replace(safeReturnPath(redirectTo, "/dashboard"));
+    router.replace(safeReturnPath(redirectTo, "/home"));
   }
 
   async function onPasswordless() {
@@ -416,7 +416,7 @@ function SignInCode({
     try {
       await authClient.signIn.emailOtp({ email, otp });
       setNavigating(true);
-      router.replace(safeReturnPath(redirectTo, "/dashboard"));
+      router.replace(safeReturnPath(redirectTo, "/home"));
     } catch (err) {
       setFormError(authErrorMessage(err));
       setValue("otp", "");

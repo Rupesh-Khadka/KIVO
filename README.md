@@ -7,7 +7,7 @@ Intercom-style live chat and AI customer support application, structured as a `p
 ```
 kivo/
 ├── apps/
-│   └── web/         # @kivo/web — Next.js 16 app: auth, onboarding, dashboard, oRPC API (/rpc)
+│   └── web/         # @kivo/web — Next.js 16 app: auth, onboarding, home, inbox, oRPC API (/rpc)
 ├── packages/
 │   ├── shared/      # @kivo/shared — oRPC contract and Zod schemas (auth, workspace)
 │   ├── database/    # @kivo/database — Server-only Prisma 8 schema and workspace queries

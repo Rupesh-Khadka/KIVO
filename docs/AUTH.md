@@ -110,7 +110,7 @@ authClient.emailOtp.resetPassword({ email, otp, password })           → passwo
 **How it works**
 
 ```
-authClient.signIn.magicLink({ email, callbackURL: "/dashboard" })
+authClient.signIn.magicLink({ email, callbackURL: "/home" })
         │  Neon emails a link pointing at Neon's auth server
         ▼
 owner clicks link ──▶ Neon verifies the token, creates the session,
@@ -136,7 +136,7 @@ owner clicks link ──▶ Neon verifies the token, creates the session,
 ```
 authClient.signIn.social({
   provider: "google",
-  callbackURL: "/dashboard",
+  callbackURL: "/home",
   errorCallbackURL: "/auth/sign-in?error=google",
 })
         │  browser goes to Google, then to Neon's callback:
@@ -170,7 +170,7 @@ Neon creates or finds the user, starts the session, redirects to callbackURL
 | Signed out                    | `/auth/sign-in`      |
 | Signed up, email not verified | `/auth/verify-email` |
 | Verified, no workspace yet    | `/onboarding`        |
-| Verified, has a workspace     | `/dashboard`         |
+| Verified, has a workspace     | `/home`              |
 
 ---
 
@@ -238,7 +238,7 @@ A committed `apps/web/.env.example` lists the names only. Real values never go i
 
 ## 8. Manual checks
 
-1. Sign up → code arrives → verified → onboarding → dashboard.
+1. Sign up → code arrives → verified → onboarding → home.
 2. Sign out, sign in again with password.
 3. Wrong password shows a specific message.
 4. Unverified sign-in routes to the verify page with a fresh code.
@@ -246,7 +246,7 @@ A committed `apps/web/.env.example` lists the names only. Real values never go i
 6. Magic link signs in (or the code fallback does).
 7. "Continue with Google" signs in; note the same-email behavior.
 8. Session survives a reload.
-9. `/dashboard` while signed out redirects to sign-in.
+9. `/home` while signed out redirects to sign-in.
 10. Calling an owner procedure on `/rpc` or `/api` without a session is rejected.
 11. Double-clicking the onboarding submit creates one workspace.
 

@@ -9,7 +9,7 @@ export function AuthBrandPanel() {
   return (
     <div
       aria-hidden="true"
-      className="bg-primary text-primary-foreground relative hidden flex-col justify-between gap-8 overflow-hidden p-8 md:flex"
+      className="bg-primary text-primary-foreground relative hidden flex-col justify-between gap-8 overflow-hidden p-8 md:flex dark:[--primary-foreground:var(--foreground)] dark:[--primary:var(--muted)]"
     >
       <div className="flex items-center gap-2 text-[15.5px] font-semibold tracking-[-0.03em]">
         <KivoMark className="size-6" />
@@ -20,7 +20,7 @@ export function AuthBrandPanel() {
         <div className="bg-primary-foreground/12 max-w-[85%] self-end rounded-2xl rounded-br-md px-3.5 py-2.5">
           Do you ship to Canada?
         </div>
-        <div className="text-foreground max-w-[85%] rounded-2xl rounded-bl-md bg-white px-3.5 py-2.5 shadow-sm">
+        <div className="text-foreground bg-card max-w-[85%] rounded-2xl rounded-bl-md px-3.5 py-2.5 shadow-sm">
           Yes. Orders to Canada arrive in 5–7 business days.
           <span className="text-muted-foreground mt-1 block text-xs">
             From your shipping policy
