@@ -109,46 +109,45 @@
 }
 
 .dark {
-  --background: var(--palette-night);
-  --foreground: var(--palette-frost);
-  --card: var(--palette-navy);
-  --card-foreground: var(--palette-frost);
-  --popover: var(--palette-navy);
-  --popover-foreground: var(--palette-frost);
-  --primary: var(--palette-sky);
-  --primary-foreground: var(--palette-night);
-  --secondary: #14283d;
-  --secondary-foreground: var(--palette-frost);
-  --muted: #0e2033;
-  --muted-foreground: var(--palette-mist);
-  --accent: color-mix(in oklch, var(--palette-ocean) 55%, var(--palette-night));
-  --accent-foreground: var(--palette-frost);
+  /* shadcn's neutral dark theme: black and grey. */
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: rgb(143 195 230 / 0.2);
-  --input: rgb(143 195 230 / 0.26);
-  --ring: var(--palette-sky);
-  --chart-1: var(--palette-sky);
-  --chart-2: var(--palette-mist);
-  --chart-3: var(--palette-azure);
-  --chart-4: var(--palette-ocean);
-  --chart-5: var(--palette-frost);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  /* Still blue: the always-dark landing page uses these. */
   --brand: var(--palette-sky);
   --brand-foreground: var(--palette-night);
   --brand-soft: var(--palette-mist);
   --brand-glow: rgb(56 189 248 / 0.35);
   --brand-deep: var(--palette-ocean);
-  --sidebar: var(--palette-navy);
-  --sidebar-foreground: var(--palette-frost);
-  --sidebar-primary: var(--palette-sky);
-  --sidebar-primary-foreground: var(--palette-night);
-  --sidebar-accent: color-mix(
-    in oklch,
-    var(--palette-ocean) 55%,
-    var(--palette-night)
-  );
-  --sidebar-accent-foreground: var(--palette-frost);
-  --sidebar-border: rgb(143 195 230 / 0.2);
-  --sidebar-ring: var(--palette-sky);
 }
 
 @layer base {

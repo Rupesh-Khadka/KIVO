@@ -18,7 +18,7 @@ export function authHref(
     if (!value) continue;
     if (key === RETURN_PATH_PARAM) {
       const safe = safeReturnPath(value, "");
-      if (safe && safe !== "/dashboard") search.set(key, safe);
+      if (safe && safe !== "/home") search.set(key, safe);
     } else {
       search.set(key, value);
     }

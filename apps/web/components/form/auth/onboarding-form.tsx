@@ -33,10 +33,10 @@ export function OnboardingForm() {
     orpc.onboarding.createWorkspace.mutationOptions({
       onSuccess: () => {
         setNavigating(true);
-        // `replace` alone renders the dashboard fresh; a `router.refresh()`
+        // `replace` alone renders the home page fresh; a `router.refresh()`
         // would render it a second time (session, membership and workspace
         // reads all over again) before the page settles.
-        router.replace("/dashboard");
+        router.replace("/home");
       },
       onError: (error) => {
         if (isDefinedError(error) && error.code === "UNAUTHORIZED") {

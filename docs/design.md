@@ -22,7 +22,7 @@ This document is the reference for how KIVO looks. Tokens live in CSS as variabl
 
 ## 2. Color
 
-KIVO is a **light blue theme** built on a five-color palette. Every color in the app is one of these five, or a darker shade of ocean.
+KIVO is a **light blue theme** built on a five-color palette. In light mode and on the landing page, every color is one of these five, or a darker shade of ocean. The app's dark mode is black and grey instead: shadcn's neutral dark theme.
 
 ### 2.1 Palette
 
@@ -46,19 +46,19 @@ The palette variables live at the top of `:root` in `apps/web/app/globals.css`. 
 
 ### 2.2 Theme tokens
 
-| Token                            | Light                          | Dark                           |
-| -------------------------------- | ------------------------------ | ------------------------------ |
-| `background` / `foreground`      | `#f4f9fd` / Ink                | Night / Frost                  |
-| `card`, `popover`                | white                          | Navy                           |
-| `primary` / `primary-foreground` | Ocean / white                  | Sky / Night                    |
-| `secondary`, `muted`             | Frost                          | dark navy                      |
-| `accent` / `accent-foreground`   | Mist mixed with white / Ocean  | Ocean mixed with Night / Frost |
-| `muted-foreground`               | `#4a6a8a`                      | Mist                           |
-| `border`, `input`                | Mist mixed with white          | Azure at 20% / 26%             |
-| `ring`                           | Sky                            | Sky                            |
-| `chart-1` … `chart-5`            | Ocean, Sky, Azure, Mist, Frost | Sky, Mist, Azure, Ocean, Frost |
-| `sidebar-*`                      | Frost sidebar, Ocean primary   | Navy sidebar, Sky primary      |
-| `destructive`                    | red                            | red                            |
+| Token                            | Light                          | Dark                                  |
+| -------------------------------- | ------------------------------ | ------------------------------------- |
+| `background` / `foreground`      | `#f4f9fd` / Ink                | near-black / near-white               |
+| `card`, `popover`                | white                          | dark grey                             |
+| `primary` / `primary-foreground` | Ocean / white                  | light grey / dark grey                |
+| `secondary`, `muted`             | Frost                          | grey                                  |
+| `accent` / `accent-foreground`   | Mist mixed with white / Ocean  | grey / near-white                     |
+| `muted-foreground`               | `#4a6a8a`                      | mid grey                              |
+| `border`, `input`                | Mist mixed with white          | white at 10% / 15%                    |
+| `ring`                           | Sky                            | mid grey                              |
+| `chart-1` … `chart-5`            | Ocean, Sky, Azure, Mist, Frost | greys, light to dark                  |
+| `sidebar-*`                      | Frost sidebar, Ocean primary   | dark grey sidebar, light grey primary |
+| `destructive`                    | red                            | red                                   |
 
 Brand tokens (Tailwind: `bg-brand`, `text-brand`, `bg-brand-soft`, `shadow-brand-glow`, `bg-brand-deep`):
 
@@ -70,6 +70,8 @@ Brand tokens (Tailwind: `bg-brand`, `text-brand`, `bg-brand-soft`, `shadow-brand
 | `--brand-glow`       | Sky at 30% | Sky at 35% | Hover glows and focus halos       |
 | `--brand-deep`       | Ink        | Ocean      | Gradient ends, deep panels        |
 
+Dark mode is shadcn's `next-themes` setup (`components/theme-provider.tsx`): it follows the system until the owner picks light or dark in `ModeToggle`, in the admin and onboarding headers. The `brand` tokens stay blue in dark mode because the landing page uses them; app pages should use `primary` instead.
+
 The landing page is always dark: its root carries the `dark` class on Night (`#06121f`), whatever the system theme. Landing-only variables in `app/landing.css`: `--muted` (Mist, the lede), `--stat` (Frost, footer), `--border` / `--border-soft` (Mist at 22% / 14%).
 
 ### 2.3 Hero animation
@@ -78,8 +80,8 @@ The hero video is black-and-white footage, recolored in CSS rather than re-rende
 
 **Rules**
 
-- Use only the palette. If a new shade is needed, mix two palette colors (`color-mix`) or darken Ocean; don't introduce a new hue.
-- Body text is Frost on dark and Ink on light. Ocean and Sky are for actions, icons and a few words, not paragraphs.
+- Use only the palette (dark mode in the app: only the neutral greys). If a new shade is needed, mix two palette colors (`color-mix`) or darken Ocean; don't introduce a new hue.
+- Body text is Ink on light, Frost on the landing page, and near-white in dark mode. Ocean and Sky are for actions, icons and a few words, not paragraphs.
 - `destructive` red is the only color outside the palette, and only for errors.
 - Widget owners can still choose their own widget accent (blue, indigo, violet, pink, red, orange, green). That setting colors the widget only, never the dashboard.
 
@@ -164,6 +166,12 @@ All interactive UI comes from shadcn/ui (`apps/web/components/ui`). Add new ones
 | `hero`               | `var(--hero-btn-h)` (42px) | Hero CTAs  |
 
 For links, render the button as a link: `<Button nativeButton={false} render={<Link href="…" />}>`.
+
+### Admin layout (`components/app/`, `components/inbox/`)
+
+- Owner pages live in `app/(user)/(admin)/` and share one layout: a shadcn `inset` sidebar that collapses to icons (⌘B / Ctrl+B) and becomes a sheet on phones. Add pages to `ADMIN_NAV` in `admin-nav.ts`.
+- The content area is locked to the viewport and scrolls inside.
+- The inbox has three resizable panes: conversation list, thread, and visitor details. Details become a sheet below 1280px; list and thread show one at a time below 1024px. The open conversation is in the URL (`/inbox?c=…`).
 
 ### Landing components (`components/landing/`)
 

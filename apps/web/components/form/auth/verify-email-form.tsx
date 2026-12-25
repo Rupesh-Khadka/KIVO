@@ -127,7 +127,7 @@ export function VerifyEmailForm() {
     if (signedIn) {
       // A just-verified owner can't have a workspace yet (creating one needs
       // a verified email), so go straight to onboarding instead of bouncing
-      // through the dashboard guards. No `router.refresh()`: dynamic pages are
+      // through the `(user)` guards. No `router.refresh()`: dynamic pages are
       // never served from the client cache, so `replace` already renders
       // fresh, and a refresh would render the route a second time.
       router.replace(safeReturnPath(redirectTo, "/onboarding"));
