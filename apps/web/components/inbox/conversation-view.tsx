@@ -1,5 +1,12 @@
 "use client";
 
+import type {
+  ConversationSummary,
+  HandoffReason,
+  Message,
+  OwnerTransition,
+  SystemEvent,
+} from "@kivo/shared/conversation";
 import { cn } from "cn";
 import {
   ArrowLeftIcon,
@@ -11,45 +18,65 @@ import {
   UserIcon,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { StateBadge, visitorName } from "@/components/inbox/conversation-state";
+import { LoadError } from "@/components/app/load-error";
+import { StateBadge } from "@/components/inbox/conversation-state";
 import { ReplyComposer } from "@/components/inbox/reply-composer";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import type {
-  Conversation,
-  ConversationState,
-  ThreadItem,
-} from "./sample-conversations";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useNow } from "@/hooks/use-now";
+import {
+  visitorLocalTime,
+  visitorLocation,
+  visitorName,
+} from "@/lib/inbox/visitor";
+import { timeAgo } from "@/lib/relative-time";
 
 export function ConversationView({
   conversation,
+  messages,
+  failed,
+  busy,
   draft,
   detailsOpen,
   onDraftChange,
   onReply,
-  onStateChange,
+  onMove,
+  onRetry,
   onToggleDetails,
   onBack,
 }: {
-  conversation: Conversation;
+  conversation: ConversationSummary;
+  /** Undefined until loaded. */
+  messages: Message[] | undefined;
+  failed: boolean;
+  /** A reply or move is being saved. */
+  busy: boolean;
   draft: string;
   detailsOpen: boolean;
   onDraftChange: (value: string) => void;
   onReply: (body: string) => void;
-  onStateChange: (state: ConversationState) => void;
+  onMove: (to: OwnerTransition) => void;
+  onRetry: () => void;
   onToggleDetails: () => void;
   /** Set when the list isn't visible beside the conversation. */
   onBack?: () => void;
 }) {
-  const { id, state, thread, visitor } = conversation;
-  const name = visitorName(conversation);
+  const { id, state, visitor } = conversation;
+  const name = visitorName(visitor);
+  const now = useNow();
+  const localTime = visitorLocalTime(visitor, now);
+  const about = [
+    visitorLocation(visitor),
+    localTime && `${localTime} local time`,
+  ];
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Show the latest message when a conversation opens or the thread grows.
   useEffect(() => {
     const element = scrollRef.current;
     if (element) element.scrollTop = element.scrollHeight;
-  }, [id, thread.length]);
+  }, [id, messages?.length]);
 
   return (
     <section aria-label={name} className="flex h-full min-h-0 flex-col">
@@ -70,24 +97,28 @@ export function ConversationView({
             <StateBadge state={state} />
           </div>
           <p className="text-muted-foreground truncate text-xs">
-            {visitor.city}, {visitor.country} · {visitor.localTime} local time
+            {about.filter(Boolean).join(" · ")}
           </p>
         </div>
         <div className="flex items-center gap-2 max-sm:w-full">
           {(state === "ai" || state === "waiting") && (
-            <Button onClick={() => onStateChange("human")}>
+            <Button disabled={busy} onClick={() => onMove("human")}>
               <UserCheckIcon data-icon="inline-start" />
               Take over
             </Button>
           )}
           {state === "human" && (
-            <Button onClick={() => onStateChange("ai")}>
+            <Button disabled={busy} onClick={() => onMove("ai")}>
               <BotIcon data-icon="inline-start" />
               Hand to agent
             </Button>
           )}
           {state !== "closed" && (
-            <Button variant="outline" onClick={() => onStateChange("closed")}>
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => onMove("closed")}
+            >
               <CircleCheckIcon data-icon="inline-start" />
               Close
             </Button>
@@ -109,9 +140,22 @@ export function ConversationView({
         ref={scrollRef}
         className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4"
       >
-        {thread.map((item) => (
-          <ThreadEntry key={item.id} item={item} visitorName={name} />
-        ))}
+        {messages ? (
+          messages.map((message) => (
+            <ThreadEntry
+              key={message.id}
+              message={message}
+              visitorName={name}
+            />
+          ))
+        ) : failed ? (
+          <LoadError what="this conversation" onRetry={onRetry} />
+        ) : (
+          <>
+            <Skeleton className="h-14 w-3/5 self-end" />
+            <Skeleton className="h-14 w-3/5" />
+          </>
+        )}
       </div>
 
       {state === "closed" ? (
@@ -123,6 +167,7 @@ export function ConversationView({
           draft={draft}
           onDraftChange={onDraftChange}
           onReply={onReply}
+          busy={busy}
           takesOver={state !== "human"}
         />
       )}
@@ -130,41 +175,67 @@ export function ConversationView({
   );
 }
 
+const EVENT_LABELS: Record<
+  Exclude<SystemEvent, "greeting" | "handed_off">,
+  string
+> = {
+  taken_over: "You took over",
+  handed_back: "Handed to the agent",
+  closed: "Conversation closed",
+};
+
+const HANDOFF_LABELS: Record<HandoffReason, string> = {
+  low_confidence: "Handed to you: the agent wasn't sure of the answer",
+  no_relevant_knowledge: "Handed to you: the knowledge base doesn't cover this",
+  visitor_requested: "Handed to you: the visitor asked for a person",
+  agent_off: "Handed to you: the agent is off",
+};
+
+function eventLabel({ event, handoffReason }: Message): string {
+  if (event === "handed_off") {
+    return handoffReason ? HANDOFF_LABELS[handoffReason] : "Handed to you";
+  }
+  return event && event !== "greeting" ? EVENT_LABELS[event] : "";
+}
+
 function ThreadEntry({
-  item,
+  message,
   visitorName,
 }: {
-  item: ThreadItem;
+  message: Message;
   visitorName: string;
 }) {
-  if (item.kind === "greeting") {
+  const now = useNow();
+  const time = timeAgo(message.createdAt, now);
+
+  if (message.event === "greeting") {
     return (
       <div className="flex max-w-[80%] flex-col items-end gap-1 self-end">
         <span className="text-muted-foreground text-xs">Greeting</span>
         <p className="rounded-2xl border border-dashed px-3.5 py-2 text-sm">
-          {item.body}
+          {message.body}
         </p>
       </div>
     );
   }
 
-  if (item.kind === "event") {
+  if (message.author === "system") {
     return (
       <div className="flex items-center gap-3 text-xs">
         <span aria-hidden="true" className="bg-border h-px flex-1" />
         <ArrowLeftRightIcon className="size-3.5 shrink-0" />
         <p>
-          <span className="font-medium">{item.body}</span>
-          <span className="text-muted-foreground"> · {item.time}</span>
+          <span className="font-medium">{eventLabel(message)}</span>
+          <span className="text-muted-foreground"> · {time}</span>
         </p>
         <span aria-hidden="true" className="bg-border h-px flex-1" />
       </div>
     );
   }
 
-  const fromVisitor = item.from === "visitor";
-  const sender = { visitor: visitorName, agent: "Agent", owner: "You" };
-  const SenderIcon = item.from === "agent" ? BotIcon : UserIcon;
+  const fromVisitor = message.author === "visitor";
+  const sender = { visitor: visitorName, agent: "Agent", member: "You" };
+  const SenderIcon = message.author === "agent" ? BotIcon : UserIcon;
 
   return (
     <div
@@ -185,21 +256,21 @@ function ThreadEntry({
         )}
       >
         <p className="text-xs">
-          <span className="font-medium">{sender[item.from]}</span>{" "}
+          <span className="font-medium">{sender[message.author]}</span>{" "}
           <span className="text-muted-foreground">
-            {item.time}
-            {item.declined && " · Declined as off-topic"}
+            {time}
+            {message.declined && " · Declined as off-topic"}
           </span>
         </p>
         <p
           className={cn(
             "max-w-full rounded-2xl px-3.5 py-2 text-sm break-words whitespace-pre-wrap",
             fromVisitor && "bg-accent text-foreground",
-            item.from === "agent" && "bg-card border",
-            item.from === "owner" && "bg-primary text-primary-foreground",
+            message.author === "agent" && "bg-card border",
+            message.author === "member" && "bg-primary text-primary-foreground",
           )}
         >
-          {item.body}
+          {message.body}
         </p>
       </div>
     </div>

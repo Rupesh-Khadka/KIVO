@@ -4,7 +4,15 @@ import { router } from "@/lib/orpc/router";
 
 const handler = new RPCHandler(router, {
   // Contract error codes → HTTP statuses (UNAUTHORIZED is 401 by default).
-  errorStatuses: { ...COMMON_ERROR_STATUSES, NO_WORKSPACE: 403 },
+  errorStatuses: {
+    ...COMMON_ERROR_STATUSES,
+    NO_WORKSPACE: 403,
+    DOMAIN_NOT_ALLOWED: 403,
+    INVALID_VISITOR: 401,
+    CONVERSATION_NOT_FOUND: 404,
+    INVALID_STATE: 409,
+    INVALID_UPLOAD: 422,
+  },
   interceptors: [
     // Log only unexpected errors, not contract errors like UNAUTHORIZED.
     onError((error) => {

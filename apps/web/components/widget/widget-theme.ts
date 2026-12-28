@@ -1,18 +1,5 @@
+import type { WidgetColor } from "@kivo/shared/widget";
 import type { CSSProperties } from "react";
-
-export const WIDGET_COLORS = [
-  "blue",
-  "indigo",
-  "violet",
-  "pink",
-  "red",
-  "orange",
-  "green",
-] as const;
-export type WidgetColor = (typeof WIDGET_COLORS)[number];
-
-export const WIDGET_POSITIONS = ["bottom-left", "bottom-right"] as const;
-export type WidgetPosition = (typeof WIDGET_POSITIONS)[number];
 
 /** The owner's accent choices (PRD D-9). White text meets WCAG AA on all of them. */
 export const WIDGET_COLOR_HEX: Record<WidgetColor, string> = {

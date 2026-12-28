@@ -4,8 +4,20 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
+    "conversations": {
+      "model": "Conversation",
+      "namespace": "public"
+    },
     "members": {
       "model": "Member",
+      "namespace": "public"
+    },
+    "messages": {
+      "model": "Message",
+      "namespace": "public"
+    },
+    "visitors": {
+      "model": "Visitor",
       "namespace": "public"
     },
     "workspaces": {
@@ -17,6 +29,186 @@
     "namespaces": {
       "public": {
         "models": {
+          "Conversation": {
+            "fields": {
+              "closedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "handoffReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "handoff_reason"
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastMessageAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "lastVisitorMessageAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "ownerReadAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "state": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "conversation_state"
+                  }
+                }
+              },
+              "visitorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "workspaceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "messages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "conversationId"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "visitor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "visitorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Visitor",
+                  "namespace": "public"
+                }
+              },
+              "workspace": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "workspaceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Workspace",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "closedAt": {
+                  "column": "closed_at"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "handoffReason": {
+                  "column": "handoff_reason"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "lastMessageAt": {
+                  "column": "last_message_at"
+                },
+                "lastVisitorMessageAt": {
+                  "column": "last_visitor_message_at"
+                },
+                "ownerReadAt": {
+                  "column": "owner_read_at"
+                },
+                "state": {
+                  "column": "state"
+                },
+                "visitorId": {
+                  "column": "visitor_id"
+                },
+                "workspaceId": {
+                  "column": "workspace_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "conversations"
+            }
+          },
           "Member": {
             "fields": {
               "createdAt": {
@@ -114,8 +306,32 @@
               "table": "members"
             }
           },
-          "Workspace": {
+          "Message": {
             "fields": {
+              "author": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "message_author"
+                  }
+                }
+              },
+              "body": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "conversationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -124,6 +340,388 @@
                   "typeParams": {
                     "precision": 3
                   }
+                }
+              },
+              "declined": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "event": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "system_event"
+                  }
+                }
+              },
+              "handoffReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "handoff_reason"
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "memberUserId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "senderImage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "senderName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "workspaceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "conversation": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "conversationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              },
+              "workspace": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "workspaceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Workspace",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "author": {
+                  "column": "author"
+                },
+                "body": {
+                  "column": "body"
+                },
+                "conversationId": {
+                  "column": "conversation_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "declined": {
+                  "column": "declined"
+                },
+                "event": {
+                  "column": "event"
+                },
+                "handoffReason": {
+                  "column": "handoff_reason"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "memberUserId": {
+                  "column": "member_user_id"
+                },
+                "senderImage": {
+                  "column": "sender_image"
+                },
+                "senderName": {
+                  "column": "sender_name"
+                },
+                "workspaceId": {
+                  "column": "workspace_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "messages"
+            }
+          },
+          "Visitor": {
+            "fields": {
+              "browser": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "city": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "country": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "device": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "firstSeenAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "language": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastSeenAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "os": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "page": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "referrer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "timezone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tokenHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "visitCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "workspaceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "conversations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "visitorId"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              },
+              "workspace": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "workspaceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Workspace",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "browser": {
+                  "column": "browser"
+                },
+                "city": {
+                  "column": "city"
+                },
+                "country": {
+                  "column": "country"
+                },
+                "device": {
+                  "column": "device"
+                },
+                "firstSeenAt": {
+                  "column": "first_seen_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "language": {
+                  "column": "language"
+                },
+                "lastSeenAt": {
+                  "column": "last_seen_at"
+                },
+                "os": {
+                  "column": "os"
+                },
+                "page": {
+                  "column": "page"
+                },
+                "referrer": {
+                  "column": "referrer"
+                },
+                "timezone": {
+                  "column": "timezone"
+                },
+                "tokenHash": {
+                  "column": "token_hash"
+                },
+                "visitCount": {
+                  "column": "visit_count"
+                },
+                "workspaceId": {
+                  "column": "workspace_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "visitors"
+            }
+          },
+          "Workspace": {
+            "fields": {
+              "agentAvatarKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "agentName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "allowedDomains": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "greeting": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -149,9 +747,54 @@
                     "precision": 3
                   }
                 }
+              },
+              "widgetColor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "widget_color"
+                  }
+                }
+              },
+              "widgetInstalledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "widgetPosition": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "widget_position"
+                  }
+                }
               }
             },
             "relations": {
+              "conversations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "workspaceId"
+                  ]
+                },
+                "to": {
+                  "model": "Conversation",
+                  "namespace": "public"
+                }
+              },
               "members": {
                 "cardinality": "1:N",
                 "on": {
@@ -166,12 +809,54 @@
                   "model": "Member",
                   "namespace": "public"
                 }
+              },
+              "messages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "workspaceId"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "visitors": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "workspaceId"
+                  ]
+                },
+                "to": {
+                  "model": "Visitor",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
+                "agentAvatarKey": {
+                  "column": "agent_avatar_key"
+                },
+                "agentName": {
+                  "column": "agent_name"
+                },
+                "allowedDomains": {
+                  "column": "allowed_domains"
+                },
                 "createdAt": {
                   "column": "created_at"
+                },
+                "greeting": {
+                  "column": "greeting"
                 },
                 "id": {
                   "column": "id"
@@ -181,6 +866,15 @@
                 },
                 "updatedAt": {
                   "column": "updated_at"
+                },
+                "widgetColor": {
+                  "column": "widget_color"
+                },
+                "widgetInstalledAt": {
+                  "column": "widget_installed_at"
+                },
+                "widgetPosition": {
+                  "column": "widget_position"
                 }
               },
               "namespaceId": "public",
@@ -196,15 +890,255 @@
       "public": {
         "entries": {
           "native_enum": {
+            "conversation_state": {
+              "kind": "postgres-enum",
+              "members": [
+                "ai",
+                "waiting",
+                "human",
+                "closed"
+              ],
+              "typeName": "conversation_state"
+            },
+            "handoff_reason": {
+              "kind": "postgres-enum",
+              "members": [
+                "low_confidence",
+                "no_relevant_knowledge",
+                "visitor_requested",
+                "agent_off"
+              ],
+              "typeName": "handoff_reason"
+            },
             "member_role": {
               "kind": "postgres-enum",
               "members": [
                 "owner"
               ],
               "typeName": "member_role"
+            },
+            "message_author": {
+              "kind": "postgres-enum",
+              "members": [
+                "visitor",
+                "agent",
+                "member",
+                "system"
+              ],
+              "typeName": "message_author"
+            },
+            "system_event": {
+              "kind": "postgres-enum",
+              "members": [
+                "greeting",
+                "handed_off",
+                "taken_over",
+                "handed_back",
+                "closed"
+              ],
+              "typeName": "system_event"
+            },
+            "widget_color": {
+              "kind": "postgres-enum",
+              "members": [
+                "blue",
+                "indigo",
+                "violet",
+                "pink",
+                "red",
+                "orange",
+                "green"
+              ],
+              "typeName": "widget_color"
+            },
+            "widget_position": {
+              "kind": "postgres-enum",
+              "members": [
+                "bottom-left",
+                "bottom-right"
+              ],
+              "typeName": "widget_position"
             }
           },
           "table": {
+            "conversations": {
+              "columns": {
+                "closed_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "handoff_reason": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "nullable": true,
+                  "typeParams": {
+                    "typeName": "handoff_reason"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "HandoffReason",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "last_message_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "last_visitor_message_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "owner_read_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "state": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "conversation_state"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ConversationState",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "visitor_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "workspace_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "conversations_visitor_id_idx_f711bdfd"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "visitor_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "conversations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "visitors"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "conversations_workspace_id_idx_90a9f461"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "workspace_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "conversations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "workspaces"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "visitor_id"
+                  ],
+                  "name": "conversations_one_open_per_visitor_bef67027",
+                  "prefix": "conversations_one_open_per_visitor",
+                  "unique": true,
+                  "where": "state <> 'closed'"
+                },
+                {
+                  "columns": [
+                    "visitor_id"
+                  ],
+                  "name": "conversations_visitor_id_idx_f711bdfd",
+                  "prefix": "conversations_visitor_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "workspace_id"
+                  ],
+                  "name": "conversations_workspace_id_idx_90a9f461",
+                  "prefix": "conversations_workspace_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "workspace_id",
+                    {
+                      "direction": "desc",
+                      "name": "last_message_at"
+                    }
+                  ],
+                  "name": "conversations_workspace_id_last_message_at_idx_3c94ce17",
+                  "prefix": "conversations_workspace_id_last_message_at_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "members": {
               "columns": {
                 "created_at": {
@@ -310,8 +1244,36 @@
                 }
               ]
             },
-            "workspaces": {
+            "messages": {
               "columns": {
+                "author": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "message_author"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "MessageAuthor",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "body": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "conversation_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
                 "created_at": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -323,6 +1285,328 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "declined": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "event": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "nullable": true,
+                  "typeParams": {
+                    "typeName": "system_event"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SystemEvent",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "handoff_reason": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "nullable": true,
+                  "typeParams": {
+                    "typeName": "handoff_reason"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "HandoffReason",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "member_user_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sender_image": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sender_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "workspace_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "messages_conversation_id_idx_0c3639df"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "conversation_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "messages"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "conversations"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "messages_workspace_id_idx_90a9f461"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "workspace_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "messages"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "workspaces"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "conversation_id",
+                    "created_at"
+                  ],
+                  "name": "messages_conversation_id_created_at_idx_13048a6f",
+                  "prefix": "messages_conversation_id_created_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "conversation_id"
+                  ],
+                  "name": "messages_conversation_id_idx_0c3639df",
+                  "prefix": "messages_conversation_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "workspace_id"
+                  ],
+                  "name": "messages_workspace_id_idx_90a9f461",
+                  "prefix": "messages_workspace_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "visitors": {
+              "columns": {
+                "browser": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "city": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "country": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "device": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "first_seen_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "language": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "last_seen_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "os": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "page": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "referrer": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "timezone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "token_hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "visit_count": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "workspace_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "visitors_workspace_id_idx_90a9f461"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "workspace_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "visitors"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "workspaces"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "workspace_id"
+                  ],
+                  "name": "visitors_workspace_id_idx_90a9f461",
+                  "prefix": "visitors_workspace_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "workspaces": {
+              "checks": [
+                {
+                  "expression": "array_position(\"allowed_domains\", NULL) IS NULL",
+                  "name": "workspaces_allowed_domains_elem_not_null_50f9fffb",
+                  "prefix": "workspaces_allowed_domains_elem_not_null"
+                }
+              ],
+              "columns": {
+                "agent_avatar_key": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "agent_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "allowed_domains": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "greeting": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
@@ -345,6 +1629,50 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "widget_color": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "default": {
+                    "kind": "literal",
+                    "value": "blue"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "widget_color"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "WidgetColor",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "widget_installed_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "widget_position": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "default": {
+                    "kind": "literal",
+                    "value": "bottom-right"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "widget_position"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "WidgetPosition",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 }
               },
               "foreignKeys": [],
@@ -358,10 +1686,66 @@
             }
           },
           "valueSet": {
+            "ConversationState": {
+              "kind": "valueSet",
+              "values": [
+                "ai",
+                "waiting",
+                "human",
+                "closed"
+              ]
+            },
+            "HandoffReason": {
+              "kind": "valueSet",
+              "values": [
+                "low_confidence",
+                "no_relevant_knowledge",
+                "visitor_requested",
+                "agent_off"
+              ]
+            },
             "MemberRole": {
               "kind": "valueSet",
               "values": [
                 "owner"
+              ]
+            },
+            "MessageAuthor": {
+              "kind": "valueSet",
+              "values": [
+                "visitor",
+                "agent",
+                "member",
+                "system"
+              ]
+            },
+            "SystemEvent": {
+              "kind": "valueSet",
+              "values": [
+                "greeting",
+                "handed_off",
+                "taken_over",
+                "handed_back",
+                "closed"
+              ]
+            },
+            "WidgetColor": {
+              "kind": "valueSet",
+              "values": [
+                "blue",
+                "indigo",
+                "violet",
+                "pink",
+                "red",
+                "orange",
+                "green"
+              ]
+            },
+            "WidgetPosition": {
+              "kind": "valueSet",
+              "values": [
+                "bottom-left",
+                "bottom-right"
               ]
             }
           }
@@ -370,12 +1754,37 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "caed70eb19116badac1a84c4ba68a4ad6251959bbc03d86ff5f6b3df0cbea74f"
+    "storageHash": "de6f47c47663e0ab15158668f3eb1bb62cd0abd744d2997677e90f3e1c555c47"
   },
   "execution": {
-    "executionHash": "c1e2160f41c9732c42b7e3ddee8484a1063fed63630460351e6c5b5f27744186",
+    "executionHash": "c406a9dd546bc4973e96b44339b406e6a39e1be87fa575c7276602260df9895b",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "conversations",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "conversations",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "timestampNow",
@@ -419,6 +1828,70 @@
           "ref": {
             "entry": "members",
             "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "messages",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "messages",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "visitors",
+            "field": "first_seen_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "visitors",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "visitors",
+            "field": "last_seen_at",
             "namespace": "public"
           }
         },

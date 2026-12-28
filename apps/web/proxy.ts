@@ -1,6 +1,9 @@
+import { findWidgetSettings } from "@kivo/database";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { PATHNAME_HEADER } from "@/lib/auth/links";
 import { auth } from "@/lib/auth/server";
+import { frameAncestors } from "@/lib/visitor/hosts";
 
 /**
  * The proxy holds no route rules. Which pages need a session is decided by
@@ -11,6 +14,7 @@ import { auth } from "@/lib/auth/server";
  *    cookie) and completes the OAuth / magic-link session-verifier exchange.
  * 2. Passes the requested path to the layouts (`PATHNAME_HEADER`), so a
  *    signed-out visitor returns to that page after sign-in.
+ * 3. Limits which websites may embed the widget page (`frame-ancestors`).
  */
 const LOGIN_PATH = "/auth/sign-in";
 const authMiddleware = auth.middleware({ loginUrl: LOGIN_PATH });
@@ -52,8 +56,24 @@ function passLoginRedirect(req: NextRequest, res: NextResponse): NextResponse {
   return next;
 }
 
-/** Composable entry: more response steps (e.g. widget CSP) can chain here. */
+const WIDGET_PAGE = /^\/widget\/([^/]+)\/?$/;
+
+/** The widget page is public, but may only be framed by the owner's sites. */
+async function widgetPage(workspaceId: string): Promise<NextResponse> {
+  const settings = z.uuid().safeParse(workspaceId).success
+    ? await findWidgetSettings(workspaceId)
+    : null;
+  const response = NextResponse.next();
+  response.headers.set(
+    "Content-Security-Policy",
+    frameAncestors(settings?.allowedDomains ?? []),
+  );
+  return response;
+}
+
 export default async function proxy(req: NextRequest): Promise<NextResponse> {
+  const [, workspaceId] = WIDGET_PAGE.exec(req.nextUrl.pathname) ?? [];
+  if (workspaceId) return widgetPage(workspaceId);
   if (isJsonApi(req.nextUrl.pathname)) return NextResponse.next();
   const forwarded = withPathname(req);
   return passLoginRedirect(forwarded, await authMiddleware(forwarded));

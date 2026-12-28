@@ -1,9 +1,8 @@
-import { Badge } from "@/components/ui/badge";
 import type {
-  Conversation,
   ConversationState,
   HandoffReason,
-} from "./sample-conversations";
+} from "@kivo/shared/conversation";
+import { Badge } from "@/components/ui/badge";
 
 const STATES = {
   waiting: {
@@ -51,9 +50,4 @@ export function StateBadge({ state }: { state: ConversationState }) {
       {label}
     </Badge>
   );
-}
-
-/** Visitors are anonymous, so they're named by where they are. */
-export function visitorName({ visitor }: Conversation): string {
-  return `Visitor from ${visitor.city}`;
 }

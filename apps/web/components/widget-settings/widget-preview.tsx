@@ -3,9 +3,13 @@ import { useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { WidgetAppearance } from "@/components/widget/types";
 import { widgetThemeStyle } from "@/components/widget/widget-theme";
-import { WidgetWindow } from "@/components/widget/widget-window";
+import { WidgetComposer } from "@/components/widget/widget-composer";
+import {
+  greetingMessage,
+  WidgetWindow,
+} from "@/components/widget/widget-window";
 import { cn } from "@/lib/utils";
-import { SAMPLE_CONVERSATION } from "./sample-widget";
+import { previewConversation } from "./preview-conversation";
 
 const PREVIEW_STATES = [
   { value: "start", label: "New visitor" },
@@ -15,10 +19,12 @@ const PREVIEW_STATES = [
 export function WidgetPreview({
   appearance,
   domain,
+  ownerName,
   className,
 }: {
   appearance: WidgetAppearance;
   domain: string;
+  ownerName: string;
   className?: string;
 }) {
   const [state, setState] = useState<string>("start");
@@ -83,8 +89,23 @@ export function WidgetPreview({
           >
             <WidgetWindow
               appearance={appearance}
-              messages={state === "conversation" ? SAMPLE_CONVERSATION : []}
-              className="min-h-0 w-full max-w-[360px] flex-1"
+              status={
+                state === "conversation"
+                  ? "You're chatting with a person"
+                  : "Send us a message"
+              }
+              messages={[
+                greetingMessage(appearance.greeting),
+                ...(state === "conversation"
+                  ? previewConversation(ownerName)
+                  : []),
+              ]}
+              composer={
+                <div inert>
+                  <WidgetComposer />
+                </div>
+              }
+              className="ring-foreground/10 min-h-0 w-full max-w-[360px] flex-1 rounded-xl shadow-2xl ring-1 shadow-black/15 dark:shadow-black/50"
             />
             <span
               aria-hidden

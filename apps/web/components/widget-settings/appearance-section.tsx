@@ -1,18 +1,22 @@
+import {
+  AGENT_NAME_MAX_LENGTH,
+  WIDGET_COLORS,
+  WIDGET_POSITIONS,
+  type WidgetColor,
+  type WidgetPosition,
+  type WidgetSettings,
+  type WidgetSettingsUpdate,
+} from "@kivo/shared/widget";
 import type { CSSProperties } from "react";
 import { FieldDescription } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   WIDGET_COLOR_HEX,
-  WIDGET_COLORS,
-  WIDGET_POSITIONS,
-  type WidgetColor,
-  type WidgetPosition,
   widgetThemeStyle,
 } from "@/components/widget/widget-theme";
 import { cn } from "@/lib/utils";
 import { AvatarField } from "./avatar-field";
-import type { WidgetSettings } from "./sample-widget";
 import { SettingsRow, SettingsSection } from "./settings-section";
 
 const COLOR_LABELS: Record<WidgetColor, string> = {
@@ -33,17 +37,17 @@ const POSITION_LABELS: Record<WidgetPosition, string> = {
 export function AppearanceSection({
   settings,
   avatarUrl,
-  hasImage,
+  avatarBusy,
   onAvatarSelect,
   onAvatarRemove,
   onChange,
 }: {
   settings: WidgetSettings;
   avatarUrl: string;
-  hasImage: boolean;
+  avatarBusy: boolean;
   onAvatarSelect: (file: File) => void;
   onAvatarRemove: () => void;
-  onChange: (change: Partial<WidgetSettings>) => void;
+  onChange: (change: WidgetSettingsUpdate) => void;
 }) {
   const { agentName, color, position } = settings;
 
@@ -62,6 +66,7 @@ export function AppearanceSection({
           id="agent-name"
           className="h-9"
           autoComplete="off"
+          maxLength={AGENT_NAME_MAX_LENGTH}
           value={agentName}
           onChange={(event) => onChange({ agentName: event.target.value })}
         />
@@ -74,7 +79,8 @@ export function AppearanceSection({
         <AvatarField
           agentName={agentName}
           avatarUrl={avatarUrl}
-          hasImage={hasImage}
+          hasImage={settings.agentAvatarUrl !== null}
+          busy={avatarBusy}
           onSelect={onAvatarSelect}
           onRemove={onAvatarRemove}
         />

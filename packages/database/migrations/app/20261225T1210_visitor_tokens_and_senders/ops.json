@@ -1,0 +1,242 @@
+[
+  {
+    "id": "column.public.messages.sender_image",
+    "label": "Add column \"sender_image\" to \"messages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sender_image",
+        "table": "messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sender_image\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "messages",
+          "sender_image"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sender_image\" on \"messages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sender_image\"",
+        "sql": "ALTER TABLE \"public\".\"messages\" ADD COLUMN \"sender_image\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sender_image\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "messages",
+          "sender_image"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sender_image\" on \"messages\""
+        }
+      },
+      {
+        "description": "verify column \"sender_image\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "messages",
+          "sender_image",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.messages.sender_name",
+    "label": "Add column \"sender_name\" to \"messages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sender_name",
+        "table": "messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sender_name\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "messages",
+          "sender_name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sender_name\" on \"messages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sender_name\"",
+        "sql": "ALTER TABLE \"public\".\"messages\" ADD COLUMN \"sender_name\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sender_name\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "messages",
+          "sender_name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sender_name\" on \"messages\""
+        }
+      },
+      {
+        "description": "verify column \"sender_name\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "messages",
+          "sender_name",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.visitors.token_hash",
+    "label": "Add column \"token_hash\" to \"visitors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "token_hash",
+        "table": "visitors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"token_hash\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "visitors",
+          "token_hash"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"token_hash\" on \"visitors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"token_hash\"",
+        "sql": "ALTER TABLE \"public\".\"visitors\" ADD COLUMN \"token_hash\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"token_hash\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "visitors",
+          "token_hash"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"token_hash\" on \"visitors\""
+        }
+      },
+      {
+        "description": "verify column \"token_hash\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "visitors",
+          "token_hash",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.workspaces.widget_installed_at",
+    "label": "Add column \"widget_installed_at\" to \"workspaces\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "widget_installed_at",
+        "table": "workspaces"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"widget_installed_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "workspaces",
+          "widget_installed_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"widget_installed_at\" on \"workspaces\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"widget_installed_at\"",
+        "sql": "ALTER TABLE \"public\".\"workspaces\" ADD COLUMN \"widget_installed_at\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"widget_installed_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "workspaces",
+          "widget_installed_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"widget_installed_at\" on \"workspaces\""
+        }
+      },
+      {
+        "description": "verify column \"widget_installed_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "workspaces",
+          "widget_installed_at",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  }
+]

@@ -1,8 +1,8 @@
+import { GREETING_MAX_LENGTH } from "@kivo/shared/widget";
 import { MessageCircleQuestionIcon } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
+import { FieldDescription } from "@/components/ui/field";
 import { SettingsRow, SettingsSection } from "./settings-section";
-
-const GREETING_MAX_LENGTH = 300;
 
 export function MessagesSection({
   greeting,
@@ -45,7 +45,12 @@ export function MessagesSection({
         label="Suggested questions"
         description="Generated from your knowledge base and updated whenever it changes. Visitors can tap one before they've typed anything."
       >
-        <ul className="ring-foreground/10 flex flex-col divide-y rounded-lg ring-1">
+        {questions.length === 0 && (
+          <FieldDescription>
+            None yet. They appear once your knowledge base has a source.
+          </FieldDescription>
+        )}
+        <ul className="ring-foreground/10 flex flex-col divide-y rounded-lg ring-1 empty:hidden">
           {questions.map((question) => (
             <li
               key={question}

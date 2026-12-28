@@ -2,7 +2,7 @@
 // Every .prisma file in this folder needs the line above, or Prisma silently
 // skips it (and migration:plan would then try to drop its tables).
 
-// Workspace domain: a workspace and its members.
+// Workspace domain: a workspace, its widget settings and its members.
 
 native_enum MemberRole {
   owner = "owner"
@@ -10,12 +10,45 @@ native_enum MemberRole {
   @@map("member_role")
 }
 
+native_enum WidgetColor {
+  blue   = "blue"
+  indigo = "indigo"
+  violet = "violet"
+  pink   = "pink"
+  red    = "red"
+  orange = "orange"
+  green  = "green"
+
+  @@map("widget_color")
+}
+
+native_enum WidgetPosition {
+  bottom_left  = "bottom-left"
+  bottom_right = "bottom-right"
+
+  @@map("widget_position")
+}
+
+// One workspace has one widget (PRD W-2), so its settings live on the
+// workspace. `agentName` and `greeting` are null until the owner changes them.
+// `agentAvatarKey` is an object key in the public `profile-images` bucket.
+// `widgetInstalledAt` is the first visitor session on an allowed domain.
 model Workspace {
-  id        Uuid              @id @onCreate(uuid())
-  name      String
-  createdAt DateTime          @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt temporal.UpdatedAt @default(now()) @map("updated_at")
-  members   Member[]
+  id             Uuid                    @id @onCreate(uuid())
+  name           String
+  agentName      String?                 @map("agent_name")
+  agentAvatarKey String?                 @map("agent_avatar_key")
+  widgetColor    pg.enum(WidgetColor)    @default("blue") @map("widget_color")
+  widgetPosition pg.enum(WidgetPosition) @default("bottom-right") @map("widget_position")
+  greeting       String?
+  allowedDomains String[]                @default([]) @map("allowed_domains")
+  widgetInstalledAt DateTime? @map("widget_installed_at")
+  createdAt      DateTime                @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt      temporal.UpdatedAt      @default(now()) @map("updated_at")
+  members        Member[]
+  visitors       Visitor[]
+  conversations  Conversation[]
+  messages       Message[]
 
   @@map("workspaces")
 }

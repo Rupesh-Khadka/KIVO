@@ -6,7 +6,10 @@
   "exports": {
     "./auth": "./src/auth.ts",
     "./workspace": "./src/workspace.ts",
-    "./contract": "./src/contract.ts"
+    "./contract": "./src/contract.ts",
+    "./conversation": "./src/conversation.ts",
+    "./realtime": "./src/realtime.ts",
+    "./widget": "./src/widget.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

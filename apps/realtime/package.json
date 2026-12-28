@@ -1,0 +1,23 @@
+{
+  "name": "@kivo/realtime-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 1999",
+    "deploy:dev": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf .wrangler"
+  },
+  "dependencies": {
+    "@kivo/shared": "workspace:*",
+    "jose": "catalog:",
+    "partyserver": "^0.5.10",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260703.1",
+    "@kivo/config": "workspace:*",
+    "wrangler": "^4.177.0"
+  }
+}

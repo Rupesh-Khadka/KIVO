@@ -20,6 +20,7 @@ apps/web/public/embed.js
 .env
 .env.local
 .env.*.local
+.dev.vars
 
 # OS & Editors
 .DS_Store

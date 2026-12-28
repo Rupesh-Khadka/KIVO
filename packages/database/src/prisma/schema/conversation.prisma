@@ -1,0 +1,115 @@
+// use prisma-8
+// Every .prisma file in this folder needs the line above, or Prisma silently
+// skips it (and migration:plan would then try to drop its tables).
+
+// Conversation domain: visitors, their conversations and the messages in them.
+
+native_enum ConversationState {
+  ai      = "ai"
+  waiting = "waiting"
+  human   = "human"
+  closed  = "closed"
+
+  @@map("conversation_state")
+}
+
+native_enum HandoffReason {
+  low_confidence        = "low_confidence"
+  no_relevant_knowledge = "no_relevant_knowledge"
+  visitor_requested     = "visitor_requested"
+  agent_off             = "agent_off"
+
+  @@map("handoff_reason")
+}
+
+native_enum MessageAuthor {
+  visitor = "visitor"
+  agent   = "agent"
+  member  = "member"
+  system  = "system"
+
+  @@map("message_author")
+}
+
+// What a `system` message records. Null on every other message.
+native_enum SystemEvent {
+  greeting    = "greeting"
+  handed_off  = "handed_off"
+  taken_over  = "taken_over"
+  handed_back = "handed_back"
+  closed      = "closed"
+
+  @@map("system_event")
+}
+
+// An anonymous person on the business's website (PRD, section 4). `country` is
+// an ISO 3166 code. The raw IP address is never stored. `tokenHash` is the
+// SHA-256 of the secret inside their visitor token.
+model Visitor {
+  id            Uuid           @id @onCreate(uuid())
+  workspaceId   Uuid           @map("workspace_id")
+  tokenHash     String?        @map("token_hash")
+  country       String?
+  city          String?
+  timezone      String?
+  language      String?
+  device        String?
+  browser       String?
+  os            String?
+  page          String?
+  referrer      String?
+  visitCount    Int            @default(1) @map("visit_count")
+  firstSeenAt   DateTime       @default(now()) @onCreate(now()) @map("first_seen_at")
+  lastSeenAt    DateTime       @default(now()) @onCreate(now()) @map("last_seen_at")
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  conversations Conversation[]
+
+  @@index([workspaceId])
+  @@map("visitors")
+}
+
+// `state` is the single source of truth for who replies (PRD, Flow C). The
+// partial unique index allows one open conversation per visitor.
+model Conversation {
+  id                   Uuid                       @id @onCreate(uuid())
+  workspaceId          Uuid                       @map("workspace_id")
+  visitorId            Uuid                       @map("visitor_id")
+  state                pg.enum(ConversationState)
+  handoffReason        pg.enum(HandoffReason)?    @map("handoff_reason")
+  lastMessageAt        DateTime                   @map("last_message_at")
+  lastVisitorMessageAt DateTime?                  @map("last_visitor_message_at")
+  ownerReadAt          DateTime?                  @map("owner_read_at")
+  createdAt            DateTime                   @default(now()) @onCreate(now()) @map("created_at")
+  closedAt             DateTime?                  @map("closed_at")
+  workspace            Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  visitor              Visitor                    @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  messages             Message[]
+
+  @@index([workspaceId, sort(lastMessageAt, Desc)])
+  @@index([visitorId], where: sql`state <> 'closed'`, unique: true, name: "conversations_one_open_per_visitor")
+  @@map("conversations")
+}
+
+model Message {
+  id             Uuid                    @id @onCreate(uuid())
+  workspaceId    Uuid                    @map("workspace_id")
+  conversationId Uuid                    @map("conversation_id")
+  author         pg.enum(MessageAuthor)
+  // Neon Auth user id of the member who wrote it, as in `Member.userId`.
+  memberUserId   String?                 @map("member_user_id")
+  // The member's name and photo when they wrote it, shown to the visitor.
+  senderName     String?                 @map("sender_name")
+  senderImage    String?                 @map("sender_image")
+  body           String                  @default("")
+  event          pg.enum(SystemEvent)?
+  // The reason of a `handed_off` event.
+  handoffReason  pg.enum(HandoffReason)? @map("handoff_reason")
+  declined       Boolean                 @default(false)
+  createdAt      DateTime                @default(now()) @onCreate(now()) @map("created_at")
+  workspace      Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  conversation   Conversation            @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([workspaceId])
+  @@map("messages")
+}
