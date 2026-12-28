@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   redirects: () => [
     { source: "/dashboard", destination: "/home", permanent: false },
   ],
+  // The embed script keeps one address, so updates reach sites in 5 minutes.
+  headers: () => [
+    {
+      source: "/embed.js",
+      headers: [{ key: "Cache-Control", value: "public, max-age=300" }],
+    },
+  ],
   turbopack: {
     rules: {
       "*.css": {

@@ -1,10 +1,12 @@
+import { parseDomain } from "@kivo/shared/widget";
 import { GlobeIcon, PlusIcon, XIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldDescription, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { parseDomain } from "@/lib/widget/domain";
 import { SettingsRow, SettingsSection } from "./settings-section";
+
+const LOCAL_ADDRESS = /^(https?:\/\/)?(localhost|127\.0\.0\.1)([:/]|$)/i;
 
 export function DomainsSection({
   domains,
@@ -19,7 +21,9 @@ export function DomainsSection({
   function add(event: FormEvent) {
     event.preventDefault();
     const domain = parseDomain(draft);
-    if (!domain) {
+    if (LOCAL_ADDRESS.test(draft.trim())) {
+      setError("No need to add this one. It already works while you develop.");
+    } else if (!domain) {
       setError("Enter a domain like example.com or app.example.com.");
     } else if (domains.includes(domain)) {
       setError(`${domain} is already on the list.`);

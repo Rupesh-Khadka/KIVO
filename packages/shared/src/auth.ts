@@ -63,7 +63,6 @@ export const resetPasswordSchema = z
     message: "Passwords don't match.",
     path: ["confirmPassword"],
   });
-export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 /**
  * Returns `value` only if it is a same-origin relative path ("/home?x=1").

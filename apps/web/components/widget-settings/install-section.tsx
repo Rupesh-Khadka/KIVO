@@ -1,5 +1,6 @@
-import { CopyIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { CheckIcon, CopyIcon } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SettingsSection } from "./settings-section";
 
@@ -25,8 +26,24 @@ export function InstallSection({ snippet }: { snippet: string }) {
   );
 }
 
-/** Always dark: Ink in light mode, grey in dark mode. Copy is visual only for now. */
+/** Always dark: Ink in light mode, grey in dark mode. */
 function CodeBlock({ code, label }: { code: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+    } catch {
+      toast.error("Couldn't copy. Select the snippet and copy it by hand.");
+    }
+  }
+
   return (
     <figure className="bg-foreground text-background dark:bg-muted dark:text-foreground overflow-hidden rounded-xl shadow-sm ring-1 ring-white/10">
       <figcaption className="flex items-center justify-between gap-3 border-b border-white/10 py-1.5 pr-1.5 pl-4">
@@ -41,10 +58,15 @@ function CodeBlock({ code, label }: { code: string; label: string }) {
           type="button"
           variant="ghost"
           size="sm"
+          onClick={copy}
           className="gap-1.5 px-2 text-xs hover:bg-white/10 hover:text-current dark:hover:bg-white/10"
         >
-          <CopyIcon data-icon="inline-start" aria-hidden />
-          Copy
+          {copied ? (
+            <CheckIcon data-icon="inline-start" aria-hidden />
+          ) : (
+            <CopyIcon data-icon="inline-start" aria-hidden />
+          )}
+          <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
         </Button>
       </figcaption>
       <pre className="overflow-x-auto py-3.5 font-mono text-[13px]/6">

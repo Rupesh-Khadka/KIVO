@@ -6,7 +6,9 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "pnpm --parallel --filter @kivo/web --filter @kivo/realtime-server dev",
     "dev:web": "pnpm --filter @kivo/web dev",
+    "dev:realtime": "pnpm --filter @kivo/realtime-server dev",
     "build": "pnpm -r --if-present build",
     "build:web": "pnpm --filter @kivo/web build",
     "lint": "eslint .",

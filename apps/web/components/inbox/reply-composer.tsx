@@ -1,5 +1,6 @@
 "use client";
 
+import { MESSAGE_MAX_LENGTH } from "@kivo/shared/conversation";
 import { SendHorizontalIcon } from "lucide-react";
 import {
   useSyncExternalStore,
@@ -9,8 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
-const MESSAGE_MAX_LENGTH = 4000;
-
 const noSubscription = () => () => {};
 const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -19,18 +18,20 @@ export function ReplyComposer({
   onDraftChange,
   onReply,
   takesOver,
+  busy,
 }: {
   draft: string;
   onDraftChange: (value: string) => void;
   onReply: (body: string) => void;
   takesOver: boolean;
+  busy: boolean;
 }) {
   const apple = useSyncExternalStore(noSubscription, isApple, () => true);
   const body = draft.trim();
 
   function submit(event?: FormEvent) {
     event?.preventDefault();
-    if (body) onReply(body);
+    if (body && !busy) onReply(body);
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -47,6 +48,7 @@ export function ReplyComposer({
           placeholder="Reply to the visitor…"
           className="max-h-48 min-h-20 resize-none border-0 bg-transparent px-3 py-2.5 focus-visible:ring-0 dark:bg-transparent"
           maxLength={MESSAGE_MAX_LENGTH}
+          readOnly={busy}
           value={draft}
           onChange={(event) => onDraftChange(event.target.value)}
           onKeyDown={onKeyDown}
@@ -58,7 +60,11 @@ export function ReplyComposer({
           <kbd className="text-muted-foreground ml-auto shrink-0 font-sans text-xs max-sm:hidden">
             {apple ? "⌘" : "Ctrl"} Enter
           </kbd>
-          <Button type="submit" disabled={!body} className="max-sm:ml-auto">
+          <Button
+            type="submit"
+            disabled={!body || busy}
+            className="max-sm:ml-auto"
+          >
             Send
             <SendHorizontalIcon data-icon="inline-end" />
           </Button>

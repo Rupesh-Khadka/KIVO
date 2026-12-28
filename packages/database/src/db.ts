@@ -34,15 +34,22 @@ export type Db = ReturnType<typeof createClient>;
 
 // One client per process. The client lives on globalThis so that dev hot
 // reloads (which re-evaluate this module) reuse it instead of leaking pools.
-const globalForDb = globalThis as typeof globalThis & { __kivoDb?: Db };
+// After a contract change the old client doesn't know the new models, so it is
+// replaced; otherwise the dev server would need a restart after a migration.
+const contractHash = contractJson.storage.storageHash;
+const globalForDb = globalThis as typeof globalThis & {
+  __kivoDb?: { client: Db; contractHash: string };
+};
 
 /**
  * Returns the shared database client, creating it on first use so importing
  * this module (e.g. during `next build`) never needs DATABASE_URL.
  */
 export function getDb(): Db {
-  if (globalForDb.__kivoDb) return globalForDb.__kivoDb;
+  const current = globalForDb.__kivoDb;
+  if (current?.contractHash === contractHash) return current.client;
+  // An idle old pool closes its connections by itself (POOL_IDLE_TIMEOUT_MS).
   const client = createClient();
-  globalForDb.__kivoDb = client;
+  globalForDb.__kivoDb = { client, contractHash };
   return client;
 }

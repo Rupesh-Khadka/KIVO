@@ -1,17 +1,22 @@
 "use client";
 
+import type {
+  ConversationState,
+  ConversationSummary,
+} from "@kivo/shared/conversation";
 import { cn } from "cn";
 import { SearchIcon } from "lucide-react";
 import { useState } from "react";
 import {
   HANDOFF_REASONS,
   StateBadge,
-  visitorName,
 } from "@/components/inbox/conversation-state";
-import { Badge } from "@/components/ui/badge";
+import { LoadError } from "@/components/app/load-error";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { Conversation, ConversationState } from "./sample-conversations";
+import { useNow } from "@/hooks/use-now";
+import { visitorName } from "@/lib/inbox/visitor";
+import { shortAge } from "@/lib/relative-time";
 
 const FILTERS: { value: "open" | ConversationState; label: string }[] = [
   { value: "open", label: "All open" },
@@ -21,36 +26,32 @@ const FILTERS: { value: "open" | ConversationState; label: string }[] = [
   { value: "closed", label: "Closed" },
 ];
 
-function lastBody({ thread }: Conversation): string | undefined {
-  return thread.findLast((item) => item.kind === "message")?.body;
-}
-
-function matches(conversation: Conversation, query: string): boolean {
-  return [
-    visitorName(conversation),
-    ...conversation.thread.map((item) => item.body),
-  ].some((text) => text.toLowerCase().includes(query));
-}
-
 export function ConversationList({
   conversations,
+  waiting,
+  search,
+  failed,
   selectedId,
+  onSearchChange,
+  onRetry,
   onSelect,
 }: {
-  conversations: Conversation[];
+  /** Undefined until loaded. Already narrowed by `search`. */
+  conversations: ConversationSummary[] | undefined;
+  /** How many conversations wait for the owner, whatever the search. */
+  waiting: number;
+  search: string;
+  failed: boolean;
   selectedId: string | null;
+  onSearchChange: (search: string) => void;
+  onRetry: () => void;
   onSelect: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<string>("open");
-  const [search, setSearch] = useState("");
-
-  const waiting = conversations.filter((c) => c.state === "waiting").length;
-  const query = search.trim().toLowerCase();
   const visible = conversations
-    .filter((item) =>
+    ?.filter((item) =>
       filter === "open" ? item.state !== "closed" : item.state === filter,
     )
-    .filter((item) => matches(item, query))
     // Waiting conversations first; the sort is stable, so the rest keep order.
     .sort(
       (a, b) => Number(b.state === "waiting") - Number(a.state === "waiting"),
@@ -69,9 +70,6 @@ export function ConversationList({
             {waiting} waiting
           </span>
         )}
-        <Badge variant="outline" className="ml-auto">
-          Sample data
-        </Badge>
       </div>
 
       <div className="flex shrink-0 flex-col gap-3 border-b p-3">
@@ -87,19 +85,23 @@ export function ConversationList({
           <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
           <Input
             type="search"
-            aria-label="Search visitors and messages"
-            placeholder="Search visitors and messages"
+            aria-label="Search cities and messages"
+            placeholder="Search cities and messages"
             className="pl-8"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => onSearchChange(event.target.value)}
           />
         </div>
       </div>
 
       <TabsContent value={filter} className="min-h-0 overflow-y-auto">
-        {visible.length === 0 ? (
+        {!visible ? (
+          failed && <LoadError what="your conversations" onRetry={onRetry} />
+        ) : visible.length === 0 ? (
           <p className="text-muted-foreground p-8 text-center text-sm">
-            No conversations found.
+            {search.trim() || filter !== "open"
+              ? "No conversations found."
+              : "No conversations yet. They show up here when a visitor writes to you."}
           </p>
         ) : (
           <ul className="flex flex-col gap-2 p-3">
@@ -124,11 +126,12 @@ function ConversationItem({
   selected,
   onSelect,
 }: {
-  conversation: Conversation;
+  conversation: ConversationSummary;
   selected: boolean;
   onSelect: () => void;
 }) {
-  const { state, reason, age } = conversation;
+  const now = useNow();
+  const { state, handoffReason, visitor } = conversation;
   const unread = conversation.unread && !selected;
 
   return (
@@ -142,16 +145,14 @@ function ConversationItem({
       )}
     >
       <span className="flex w-full items-center gap-2">
-        <span className="truncate font-semibold">
-          {visitorName(conversation)}
-        </span>
+        <span className="truncate font-semibold">{visitorName(visitor)}</span>
         {unread && (
           <span className="bg-primary size-2 shrink-0 rounded-full">
             <span className="sr-only">Unread</span>
           </span>
         )}
         <span className="text-muted-foreground ml-auto shrink-0 text-xs">
-          {age}
+          {shortAge(conversation.lastMessageAt, now)}
         </span>
       </span>
       <span
@@ -160,13 +161,13 @@ function ConversationItem({
           unread ? "font-medium" : "text-muted-foreground",
         )}
       >
-        {lastBody(conversation)}
+        {conversation.preview}
       </span>
       <span className="flex w-full items-center gap-2">
         <StateBadge state={state} />
-        {state === "waiting" && reason && (
+        {state === "waiting" && handoffReason && (
           <span className="text-muted-foreground truncate text-xs">
-            {HANDOFF_REASONS[reason]}
+            {HANDOFF_REASONS[handoffReason]}
           </span>
         )}
       </span>

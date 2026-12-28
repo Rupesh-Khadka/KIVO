@@ -1,45 +1,59 @@
+import type { ConversationSummary } from "@kivo/shared/conversation";
 import type { ReactNode } from "react";
 import {
   HANDOFF_REASONS,
   StateBadge,
   stateDescription,
 } from "@/components/inbox/conversation-state";
-import type { Conversation } from "./sample-conversations";
+import { useNow } from "@/hooks/use-now";
+import {
+  languageName,
+  visitorLocalTime,
+  visitorLocation,
+} from "@/lib/inbox/visitor";
+import { timeAgo } from "@/lib/relative-time";
+
+const UNKNOWN = "Unknown";
 
 /** Visitor and conversation facts beside the thread. */
 export function ConversationDetails({
   conversation,
 }: {
-  conversation: Conversation;
+  conversation: ConversationSummary;
 }) {
-  const { visitor, state, reason } = conversation;
+  const now = useNow();
+  const { visitor, state, handoffReason } = conversation;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 text-sm">
       <Section title="Visitor">
-        <Row label="Location">
-          {visitor.city}, {visitor.country}
+        <Row label="Location">{visitorLocation(visitor) ?? UNKNOWN}</Row>
+        <Row label="Local time" note={visitor.timezone ?? undefined}>
+          {visitorLocalTime(visitor, now) ?? UNKNOWN}
         </Row>
-        <Row label="Local time" note={visitor.timezone}>
-          {visitor.localTime}
+        <Row label="Language">
+          {visitor.language ? languageName(visitor.language) : UNKNOWN}
         </Row>
-        <Row label="Language">{visitor.language}</Row>
-        <Row label="Device">{visitor.device}</Row>
-        <Row label="Browser">{visitor.browser}</Row>
-        <Row label="System">{visitor.system}</Row>
-        <Row label="Current page">{visitor.page}</Row>
-        <Row label="Came from">{visitor.referrer}</Row>
-        <Row label="First seen">{visitor.firstSeen}</Row>
-        <Row label="Last seen">{visitor.lastSeen}</Row>
-        <Row label="Visits">{visitor.visits}</Row>
+        <Row label="Device">{visitor.device ?? UNKNOWN}</Row>
+        <Row label="Browser">{visitor.browser ?? UNKNOWN}</Row>
+        <Row label="System">{visitor.os ?? UNKNOWN}</Row>
+        <Row label="Current page">{visitor.page ?? UNKNOWN}</Row>
+        <Row label="Came from">{visitor.referrer ?? "Direct"}</Row>
+        <Row label="First seen">{timeAgo(visitor.firstSeenAt, now)}</Row>
+        <Row label="Last seen">{timeAgo(visitor.lastSeenAt, now)}</Row>
+        <Row label="Visits">{visitor.visitCount}</Row>
       </Section>
       <Section title="Conversation">
         <Row label="State" note={stateDescription(state)}>
           <StateBadge state={state} />
         </Row>
-        {reason && <Row label="Handoff reason">{HANDOFF_REASONS[reason]}</Row>}
-        <Row label="Started">{conversation.started}</Row>
-        <Row label="Last message">{conversation.lastMessage}</Row>
+        {handoffReason && (
+          <Row label="Handoff reason">{HANDOFF_REASONS[handoffReason]}</Row>
+        )}
+        <Row label="Started">{timeAgo(conversation.createdAt, now)}</Row>
+        <Row label="Last message">
+          {timeAgo(conversation.lastMessageAt, now)}
+        </Row>
       </Section>
     </div>
   );

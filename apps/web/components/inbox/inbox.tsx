@@ -1,7 +1,15 @@
 "use client";
 
+import { ORPCError } from "@orpc/client";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { ConversationDetails } from "@/components/inbox/conversation-details";
 import { ConversationList } from "@/components/inbox/conversation-list";
 import { ConversationView } from "@/components/inbox/conversation-view";
@@ -16,93 +24,110 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useDebounced } from "@/hooks/use-debounced";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import {
-  SAMPLE_CONVERSATIONS,
-  type Conversation,
-  type ConversationState,
-  type ThreadItem,
-} from "./sample-conversations";
+import { usePageVisible } from "@/hooks/use-page-visible";
+import { useWorkspaceEvents } from "@/hooks/use-workspace-events";
+import { applyChange, listQuery, threadQuery } from "@/lib/inbox/cache";
+import { orpc } from "@/lib/orpc/client";
 
-const STATE_EVENTS: Partial<Record<ConversationState, string>> = {
-  human: "You took over",
-  ai: "Handed to the agent",
-  closed: "Conversation closed",
-};
-
-/** What changes when a conversation moves to `state`, with its notice. */
-function moveTo(
-  conversation: Conversation,
-  state: ConversationState,
-): Pick<Conversation, "state" | "thread"> {
-  const { thread } = conversation;
-  const body = STATE_EVENTS[state];
-  if (conversation.state === state || !body) return { state, thread };
-  const event: ThreadItem = {
-    id: crypto.randomUUID(),
-    kind: "event",
-    body,
-    time: "Just now",
-  };
-  return { state, thread: [...thread, event] };
-}
+const SEARCH_DELAY_MS = 300;
 
 /**
  * Conversation list, thread and details. All three sit side by side on wide
  * screens; details become a sheet below 1280px, and the list and thread show
  * one at a time below 1024px. The open conversation is in the URL (`?c=`), so
- * reload and the back button work. Works on sample data held in state.
+ * reload and the back button work. New messages arrive over the socket.
  */
 export function Inbox() {
-  const [conversations, setConversations] = useState(SAMPLE_CONVERSATIONS);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [panelOpen, setPanelOpen] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
   const sideBySide = useMediaQuery("(min-width: 1024px)", true);
   const wide = useMediaQuery("(min-width: 1280px)", true);
 
-  const openId = useSearchParams().get("c");
-  const selected = conversations.find((item) => item.id === openId);
+  const queryClient = useQueryClient();
+  const { data: me } = useQuery(orpc.me.get.queryOptions());
+  useWorkspaceEvents(me?.workspace.id);
 
-  function update(
-    id: string,
-    change: (conversation: Conversation) => Partial<Conversation>,
-  ) {
-    setConversations((all) =>
-      all.map((item) => (item.id === id ? { ...item, ...change(item) } : item)),
+  const all = useQuery(listQuery());
+  const [search, setSearch] = useState("");
+  const term = useDebounced(search.trim(), SEARCH_DELAY_MS);
+  const found = useQuery({
+    ...listQuery(term),
+    enabled: term !== "",
+    placeholderData: keepPreviousData,
+  });
+  // Live changes go into the full list, so read matches from there if possible.
+  const byId = new Map(all.data?.map((item) => [item.id, item]));
+  const results = term ? found : all;
+  const conversations = results.data?.map((item) => byId.get(item.id) ?? item);
+
+  const openId = useSearchParams().get("c");
+  const thread = useQuery({
+    ...threadQuery(openId ?? ""),
+    enabled: openId !== null,
+  });
+  const selected =
+    (openId && byId.get(openId)) || thread.data?.conversation || null;
+  // A bad or old link in the address bar.
+  const missing =
+    openId !== null &&
+    thread.error instanceof ORPCError &&
+    ["CONVERSATION_NOT_FOUND", "BAD_REQUEST"].includes(thread.error.code);
+
+  function onError(error: Error) {
+    toast.error(
+      error instanceof ORPCError && error.code === "INVALID_STATE"
+        ? "This conversation has already changed. Here's its latest state."
+        : "That didn't go through. Try again.",
     );
+    void queryClient.invalidateQueries({ queryKey: orpc.conversations.key() });
   }
+  const reply = useMutation(
+    orpc.conversations.reply.mutationOptions({
+      onSuccess: (change, { id }) => {
+        applyChange(queryClient, change);
+        setDrafts((current) => ({ ...current, [id]: "" }));
+      },
+      onError,
+    }),
+  );
+  const move = useMutation(
+    orpc.conversations.move.mutationOptions({
+      onSuccess: (change) => applyChange(queryClient, change),
+      onError,
+    }),
+  );
+  const { mutate: markRead } = useMutation(
+    orpc.conversations.markRead.mutationOptions({
+      onSuccess: (conversation) =>
+        applyChange(queryClient, { conversation, messages: [] }),
+    }),
+  );
+
+  // Reading a conversation needs its messages on screen in the visible tab.
+  const visible = usePageVisible();
+  const readId =
+    visible && selected?.unread && thread.data ? selected.id : null;
+  const readUpTo = selected?.lastMessageAt.getTime();
+  useEffect(() => {
+    if (readId) markRead({ id: readId });
+  }, [readId, readUpTo, markRead]);
 
   function open(id: string) {
     if (id === openId) return;
     window.history.pushState(null, "", `?c=${encodeURIComponent(id)}`);
-    update(id, () => ({ unread: false }));
-  }
-
-  function reply(id: string, body: string) {
-    update(id, (item) => {
-      // Sending a reply is taking over (PRD, Flow C).
-      const { state, thread } = moveTo(item, "human");
-      const message: ThreadItem = {
-        id: crypto.randomUUID(),
-        kind: "message",
-        from: "owner",
-        body,
-        time: "Just now",
-      };
-      return {
-        state,
-        thread: [...thread, message],
-        age: "now",
-        lastMessage: "Just now",
-      };
-    });
-    setDrafts((all) => ({ ...all, [id]: "" }));
   }
 
   const list = (
     <ConversationList
       conversations={conversations}
+      waiting={all.data?.filter((item) => item.state === "waiting").length ?? 0}
+      search={search}
+      failed={results.isError}
+      onSearchChange={setSearch}
+      onRetry={() => results.refetch()}
       selectedId={openId}
       onSelect={open}
     />
@@ -110,15 +135,17 @@ export function Inbox() {
   const view = selected && (
     <ConversationView
       conversation={selected}
+      messages={thread.data?.messages}
+      failed={thread.isError}
+      busy={reply.isPending || move.isPending}
       draft={drafts[selected.id] ?? ""}
       detailsOpen={wide ? panelOpen : sheetOpen}
       onDraftChange={(value) =>
         setDrafts((all) => ({ ...all, [selected.id]: value }))
       }
-      onReply={(body) => reply(selected.id, body)}
-      onStateChange={(state) =>
-        update(selected.id, (item) => moveTo(item, state))
-      }
+      onReply={(body) => reply.mutate({ id: selected.id, body })}
+      onMove={(to) => move.mutate({ id: selected.id, to })}
+      onRetry={() => thread.refetch()}
       onToggleDetails={() =>
         wide ? setPanelOpen((value) => !value) : setSheetOpen(true)
       }
@@ -146,7 +173,9 @@ export function Inbox() {
           <ResizablePanel id="thread" minSize="360px">
             {view ?? (
               <p className="text-muted-foreground flex h-full items-center justify-center p-8 text-sm">
-                Select a conversation to read it.
+                {missing
+                  ? "This conversation doesn't exist."
+                  : "Select a conversation to read it."}
               </p>
             )}
           </ResizablePanel>
@@ -176,6 +205,7 @@ export function Inbox() {
         (view ?? list)
       )}
 
+      {/* Details section */}
       {selected && (
         <Sheet open={!wide && sheetOpen} onOpenChange={setSheetOpen}>
           <SheetContent className="gap-0">

@@ -1,0 +1,4 @@
+# Copy to .dev.vars (git-ignored). Use the same values as apps/web/.env.local.
+# Generate each with: openssl rand -base64 32
+REALTIME_TOKEN_SECRET=
+REALTIME_PUBLISH_SECRET=
